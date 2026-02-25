@@ -1,0 +1,35 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Dashboard - Kumho Sync{% endblock %}
+
+{% block content %}
+<div class="grid-container">
+    <div class="card">
+        <h3>Total Tires (Quantity)</h3>
+        <div class="value" style="color: #4caf50;">{{ total_stock }}</div>
+    </div>
+
+    <div class="card">
+        <h3>Active Products (In Stock)</h3>
+        <div class="value">{{ total_products }}</div>
+    </div>
+
+    <div class="card">
+        <h3>Low Stock Items (< 10)</h3>
+                <div class="value accent">{{ low_stock_products }}</div>
+    </div>
+
+    <div class="card">
+        <h3>Pending Orders</h3>
+        <div class="value">{{ pending_orders }}</div>
+    </div>
+</div>
+
+<div style="margin-top: 3rem;">
+    <h2>Quick Actions</h2>
+    <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+        <a href="/admin/inventory/product/import-pricat/" class="btn">Upload Pricat (CSV)</a>
+        <a href="/admin/inventory/order/" class="btn" style="background-color: #333;">Manage Orders</a>
+    </div>
+</div>
+{% endblock %}

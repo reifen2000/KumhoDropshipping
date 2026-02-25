@@ -1,0 +1,46 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Orders - Kumho Sync{% endblock %}
+{% block header %}Orders{% endblock %}
+
+{% block content %}
+<div class="card" style="padding: 0; overflow: hidden;">
+    <table style="width: 100%; border-collapse: collapse; text-align: left;">
+        <thead style="background-color: #2c2c2c; color: #b0b0b0;">
+            <tr>
+                <th style="padding: 1rem;">Order ID</th>
+                <th style="padding: 1rem;">Customer</th>
+                <th style="padding: 1rem;">Status</th>
+                <th style="padding: 1rem;">Total</th>
+                <th style="padding: 1rem;">Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr style="border-bottom: 1px solid #333; transition: background 0.2s;">
+                <td style="padding: 1rem; font-family: monospace;">{{ order.order_id_tyre24 }}</td>
+                <td style="padding: 1rem;">{{ order.customer_name }}</td>
+                <td style="padding: 1rem;">
+                    <span style="
+                        padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.9rem;
+                        {% if order.status == 'NEW' %}background: #2196f3; color: white;
+                        {% elif order.status == 'PROCESSED' %}background: #4caf50; color: white;
+                        {% elif order.status == 'SHIPPED' %}background: #9c27b0; color: white;
+                        {% elif order.status == 'CANCELLED' %}background: #f44336; color: white;
+                        {% else %}background: #666; color: white;{% endif %}
+                    ">
+                        {{ order.status }}
+                    </span>
+                </td>
+                <td style="padding: 1rem;">€ {{ order.total_amount }}</td>
+                <td style="padding: 1rem;">{{ order.created_at|date:"d.m.Y H:i" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="padding: 2rem; text-align: center; color: #666;">No orders found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Shipments - Kumho Sync{% endblock %}
+{% block header %}Shipments{% endblock %}
+
+{% block content %}
+<div class="card" style="padding: 0; overflow: hidden;">
+    <table style="width: 100%; border-collapse: collapse; text-align: left;">
+        <thead style="background-color: #2c2c2c; color: #b0b0b0;">
+            <tr>
+                <th style="padding: 1rem;">Tracking Number</th>
+                <th style="padding: 1rem;">Order</th>
+                <th style="padding: 1rem;">Carrier</th>
+                <th style="padding: 1rem;">Shipped At</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for shipment in shipments %}
+            <tr style="border-bottom: 1px solid #333; transition: background 0.2s;">
+                <td style="padding: 1rem; font-family: monospace;">{{ shipment.tracking_number }}</td>
+                <td style="padding: 1rem;">
+                    {% if shipment.order %}
+                    <a href="#" style="color: #64b5f6; text-decoration: none;">{{ shipment.order.order_id_tyre24 }}</a>
+                    {% else %}
+                    -
+                    {% endif %}
+                </td>
+                <td style="padding: 1rem;">{{ shipment.carrier }}</td>
+                <td style="padding: 1rem;">{{ shipment.shipped_at|date:"d.m.Y H:i" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" style="padding: 2rem; text-align: center; color: #666;">No shipments found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

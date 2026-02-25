@@ -1,0 +1,194 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}{{ product.name }} - Kumho Sync{% endblock %}
+{% block header %}Product Details{% endblock %}
+
+{% block content %}
+<style>
+    .detail-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+    }
+
+    .detail-card {
+        background: #1e1e1e;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .detail-section {
+        margin-bottom: 2rem;
+    }
+
+    .detail-section h3 {
+        color: #90caf9;
+        border-bottom: 1px solid #333;
+        padding-bottom: 0.5rem;
+        margin-bottom: 1rem;
+        font-size: 1.2rem;
+    }
+
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.8rem 0;
+        border-bottom: 1px solid #2a2a2a;
+    }
+
+    .detail-label {
+        color: #888;
+        font-weight: 500;
+    }
+
+    .detail-value {
+        color: #e0e0e0;
+        font-weight: 600;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .stock-badge {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-weight: bold;
+        font-size: 1.1rem;
+        margin-top: 1rem;
+    }
+
+    .stock-high {
+        background: rgba(76, 175, 80, 0.2);
+        color: #66bb6a;
+        border: 1px solid #4CAF50;
+    }
+
+    .stock-low {
+        background: rgba(255, 152, 0, 0.2);
+        color: #ffa726;
+        border: 1px solid #FF9800;
+    }
+
+    .stock-out {
+        background: rgba(244, 67, 54, 0.2);
+        color: #ef5350;
+        border: 1px solid #F44336;
+    }
+
+    .back-btn {
+        display: inline-block;
+        margin-bottom: 1rem;
+        color: #aaa;
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+
+    .back-btn:hover {
+        color: white;
+    }
+</style>
+
+<a href="{% url 'product_list' %}" class="back-btn">&larr; Back to Products</a>
+
+<div class="detail-container">
+    <!-- Left Column: Core Info & Pricing -->
+    <div class="detail-card">
+        <h2 style="margin-bottom: 0.5rem; color: #fff;">{{ product.name }}</h2>
+        <div style="font-family: monospace; color: #90caf9; margin-bottom: 2rem; font-size: 1.1rem;">
+            SKU: {{ product.sku }} | EAN: {{ product.ean }}
+        </div>
+
+        <div class="detail-section">
+            <h3>Inventory & Pricing</h3>
+            <div class="detail-row">
+                <span class="detail-label">Net Price</span>
+                <span class="detail-value" style="font-size: 1.4rem;">€ {{ product.price_net }}</span>
+            </div>
+
+            <div style="text-align: center; margin-top: 1.5rem;">
+                {% if product.stock_quantity > 10 %}
+                <div class="stock-badge stock-high">{{ product.stock_quantity }} Units in Stock</div>
+                {% elif product.stock_quantity > 0 %}
+                <div class="stock-badge stock-low">{{ product.stock_quantity }} Units (Low Stock)</div>
+                {% else %}
+                <div class="stock-badge stock-out">Out of Stock</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h3>Key Specs</h3>
+            <div class="detail-row">
+                <span class="detail-label">Brand</span>
+                <span class="detail-value">{{ product.specs.manufacturer|default:'Kumho' }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Season</span>
+                <span class="detail-value">{{ product.get_season_display }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Model/Pattern</span>
+                <span class="detail-value">{{ product.get_model_display }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Technical Specs -->
+    <div class="detail-card">
+        <div class="detail-section">
+            <h3>Technical Specifications</h3>
+
+            <div class="detail-row">
+                <span class="detail-label">Dimensions</span>
+                <span class="detail-value">{{ product.get_dimension_display }}</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Width</span>
+                <span class="detail-value">{{ product.specs.width_mm|default:'-' }} mm</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Ratio</span>
+                <span class="detail-value">{{ product.specs.aspect_ratio|default:'-' }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Diameter</span>
+                <span class="detail-value">{{ product.specs.rim_inch|default:'-' }} inch</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Load/Speed Index</span>
+                <span class="detail-value">{{ product.specs.li1|default:'' }}{{ product.specs.sp1|default:'' }}</span>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h3>Performance Labels</h3>
+            <div class="detail-row">
+                <span class="detail-label">Fuel Efficiency (Rolling Res.)</span>
+                <span class="detail-value">{{ product.specs.rolling_resistance|default:'-' }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Wet Grip</span>
+                <span class="detail-value">{{ product.specs.wet_grip|default:'-' }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Noise Level</span>
+                <span class="detail-value">{{ product.specs.noise_db|default:'-' }} dB ({{
+                    product.specs.noise_class|default:'-' }})</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Runflat (ROF)</span>
+                <span class="detail-value">
+                    {% if 'XRP' in product.specs.design_2 or 'ROF' in product.name %}Yes{% else %}No{% endif %}
+                </span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Reinforced (XL)</span>
+                <span class="detail-value">
+                    {% if 'XL' in product.specs.rfd or 'XL' in product.name %}Yes{% else %}No{% endif %}
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

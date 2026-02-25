@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Kumho Dashboard{% endblock %}</title>
+    <style>
+        :root {
+            --primary-color: #ff4b4b;
+            /* Kumho Red-ish */
+            --bg-dark: #121212;
+            --bg-card: #1e1e1e;
+            --text-main: #ffffff;
+            --text-muted: #b0b0b0;
+            --accent: #ff4b4b;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background-color: var(--bg-card);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #333;
+        }
+
+        .brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent);
+            margin-bottom: 2rem;
+            letter-spacing: 1px;
+        }
+
+        .nav-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 1rem 1.2rem;
+            border-radius: 8px;
+            margin-bottom: 0.8rem;
+            transition: all 0.2s ease;
+            display: block;
+            /* Ensure it takes full width/height */
+            font-size: 1.05rem;
+            line-height: 1.5;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background-color: rgba(255, 75, 75, 0.1);
+            color: var(--accent);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 2rem 3rem;
+            overflow-y: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin: 0;
+        }
+
+        /* Cards */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            margin: 0 0 0.5rem 0;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .card .value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--text-main);
+        }
+
+        .card .accent {
+            color: var(--accent);
+        }
+
+        /* Utility */
+        .btn {
+            background-color: var(--accent);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            display: inline-block;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <div class="brand">KUMHO SYNC</div>
+        <nav>
+            <a href="{% url 'home' %}"
+                class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">Dashboard</a>
+            <a href="{% url 'product_list' %}"
+                class="nav-link {% if request.resolver_match.url_name == 'product_list' %}active{% endif %}">Products</a>
+            <a href="{% url 'order_list' %}"
+                class="nav-link {% if request.resolver_match.url_name == 'order_list' %}active{% endif %}">Orders</a>
+            <a href="{% url 'shipment_list' %}"
+                class="nav-link {% if request.resolver_match.url_name == 'shipment_list' %}active{% endif %}">Shipments</a>
+            <a href="{% url 'ftp_stock_list' %}"
+                class="nav-link {% if request.resolver_match.url_name == 'ftp_stock_list' %}active{% endif %}"
+                style="color: #64b5f6;">Live FTP Data</a>
+            <a href="/admin/" class="nav-link"
+                style="margin-top: 2rem; border-top: 1px solid #333; border-radius: 0;">Admin Panel</a>
+        </nav>
+    </div>
+
+    <div class="main-content" style="padding-top: 3rem;">
+        <header>
+            <h1>{% block header %}Dashboard{% endblock %}</h1>
+            <div class="user-profile">
+                <!-- User profile or settings could go here -->
+            </div>
+        </header>
+
+        {% block content %}
+        {% endblock %}
+    </div>
+</body>
+
+</html>

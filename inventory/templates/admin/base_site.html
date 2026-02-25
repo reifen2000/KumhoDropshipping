@@ -1,0 +1,49 @@
+{% extends "admin/base_site.html" %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+    /* GLOBAL ADMIN CSS OVERRIDE */
+
+    /* Force headers out of boxes for Filters */
+    #changelist-filter .card {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        margin-bottom: 20px !important;
+    }
+
+    #changelist-filter .card-header {
+        background: transparent !important;
+        border: none !important;
+        color: #333 !important;
+        font-weight: 800 !important;
+        text-transform: uppercase !important;
+        font-size: 0.85rem !important;
+        padding: 0 0 5px 0 !important;
+        margin-bottom: 5px !important;
+        display: block !important;
+    }
+
+    #changelist-filter .card-body {
+        background: #ffffff !important;
+        border: 1px solid #e0e0e0 !important;
+        border-radius: 4px !important;
+        padding: 10px !important;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+        display: block !important;
+    }
+
+    /* Hide Icons */
+    #changelist-filter .card-header i,
+    #changelist-filter .card-header::before,
+    #changelist-filter .card-header::after {
+        display: none !important;
+    }
+</style>
+<script>
+    // DEBUG: Verify Template Load
+    // console.log("CUSTOM TEMPLATE LOADED");
+    // alert("System Check: Custom Template is LOADING!");
+</script>
+{% endblock %}

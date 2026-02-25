@@ -1,0 +1,42 @@
+# Django
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+media/
+staticfiles/
+
+# Sensitive data
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.bak
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Diagnostic/Temporary scripts (User scripts)
+debug_*.py
+repro_*.py
+check_*.py
+auth_diag.py
+super_diag.py
+create_final_user.py
+reset_passwords.py
+direct_db_check.py
+inspect_*.py
+analyze_*.py
+verify_*.py
+count_*.py

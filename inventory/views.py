@@ -1,0 +1,243 @@
+from django.shortcuts import render
+from .models import Product, Order
+from django.db.models import Sum
+
+def home(request):
+    """
+    Dashboard Home View
+    """
+    # Calculate stats based on Active Stock (simulating FTP availability)
+    active_products = Product.objects.filter(stock_quantity__gt=0)
+    
+    total_products_count = active_products.count() # Active references (EANs)
+    total_stock_quantity = active_products.aggregate(Sum('stock_quantity'))['stock_quantity__sum'] or 0
+    
+    # Low stock: Items with < 10 but > 0
+    low_stock_products = active_products.filter(stock_quantity__lt=10).count()
+    
+    total_orders = Order.objects.count()
+    pending_orders = Order.objects.filter(status='NEW').count()
+    
+    context = {
+        'total_products': total_products_count,
+        'total_stock': total_stock_quantity,
+        'low_stock_products': low_stock_products,
+        'total_orders': total_orders,
+        'pending_orders': pending_orders,
+    }
+    return render(request, 'inventory/home.html', context)
+
+def product_list(request):
+    from django.core.paginator import Paginator
+    from django.db.models import Q
+    
+    query = request.GET.get('q', '')
+    products = Product.objects.all().order_by('-stock_quantity')
+    
+    if query:
+        # Check for Matchcode (e.g., G2155516 or 2155516)
+        import re
+        
+        # Pattern 1: With Season (e.g. G2155516)
+        match_full = re.match(r'^([GWSgws])(\d{3})(\d{2})(\d{1,2})$', query.strip())
+        
+        # Pattern 2: Without Season (e.g. 2155516)
+        match_digits = re.match(r'^(\d{3})(\d{2})(\d{1,2})$', query.strip())
+        
+        if match_full:
+            season_char, width, ratio, diameter = match_full.groups()
+            
+            # Map Season
+            season_char = season_char.upper()
+            season_codes = []
+            if season_char == 'S': # Summer
+                season_codes = ['110', '11m']
+            elif season_char == 'W': # Winter
+                season_codes = ['210', '21m']
+            elif season_char == 'G': # Ganzjahres
+                season_codes = ['310']
+            
+            # Filter by specs + season
+            products = products.filter(
+                width=int(width),
+                ratio=int(ratio),
+                diameter=int(diameter)
+            )
+            if season_codes:
+                products = products.filter(specs__product_type__in=season_codes)
+
+        elif match_digits:
+            width, ratio, diameter = match_digits.groups()
+            # Filter by specs only (any season)
+            products = products.filter(
+                width=int(width),
+                ratio=int(ratio),
+                diameter=int(diameter)
+            )
+            
+        else:
+            # Standard Search
+            products = products.filter(
+                Q(sku__icontains=query) |
+                Q(name__icontains=query) |
+                Q(ean__icontains=query)
+            )
+        
+    
+    # 2. Filters
+    saison_filter = request.GET.get('saison')
+    marke_filter = request.GET.get('marke')
+    modell_filter = request.GET.get('modell')
+    
+    if saison_filter:
+        saison_map = {
+            'Sommer': ['110', '11m'],
+            'Winter': ['210', '21m'],
+            'Ganzjahres': ['310']
+        }
+        if saison_filter in saison_map:
+             products = products.filter(specs__product_type__in=saison_map[saison_filter])
+            
+    if marke_filter:
+        if marke_filter.lower() == 'kumho':
+             # Kumho often appears as 'KH' in name prefix, or 'Kumho' in brand text
+             products = products.filter(Q(specs__brand__icontains='Kumho') | Q(name__startswith='KH '))
+        else:
+             products = products.filter(Q(specs__brand__icontains=marke_filter) | Q(name__icontains=marke_filter))
+        
+    if modell_filter:
+        # Modell filter value is composite "Design1 Design2" (e.g. "WinterCraft WP52")
+        # JSONField filtering is limited, so we split the term and ensure all parts match *either* field
+        parts = modell_filter.split()
+        if parts:
+            query_obj = Q()
+            for p in parts:
+                # each part must exist in d1 OR d2
+                query_obj &= (Q(specs__design_1__icontains=p) | Q(specs__design_2__icontains=p))
+            products = products.filter(query_obj)
+        
+    # Get options for filters
+    # We need to iterate to extract 'calculated' fields like the Admin does
+    all_values = Product.objects.all().values('specs', 'name')
+    
+    brands_set = set()
+    patterns_set = set()
+    
+    for item in all_values:
+        specs = item.get('specs') or {}
+        name = item.get('name') or ""
+        
+        # 1. Brand (Marke)
+        brand = specs.get('brand_text') or specs.get('brand')
+        if not brand and name:
+            # Fallback parsing like Admin
+            parts = name.strip().split(' ', 1)
+            if parts:
+                code = parts[0].upper()
+                if code == 'KH':
+                    brand = "Kumho"
+                else:
+                    brand = code
+        if brand:
+            brands_set.add(brand.title()) # Title case for consistency
+            
+        # 2. Pattern (Modell)
+        d1 = specs.get('design_1', '')
+        d2 = specs.get('design_2', '')
+        pattern = f"{d1} {d2}".strip()
+        if pattern:
+             patterns_set.add(pattern)
+
+    brands = sorted(brands_set)
+    patterns = sorted(patterns_set)
+        
+    paginator = Paginator(products, 50) # 50 per page
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+    
+    context = {
+        'page_obj': page_obj,
+        'query': query,
+        'brands': brands,
+        'patterns': patterns,
+        'current_saison': saison_filter,
+        'current_marke': marke_filter,
+        'current_modell': modell_filter,
+    }
+    return render(request, 'inventory/product_list_final_v3.html', context)
+
+def order_list(request):
+    from .models import Order
+    orders = Order.objects.all().order_by('-created_at')
+    return render(request, 'inventory/order_list.html', {'orders': orders})
+
+def shipment_list(request):
+    from .models import Shipment
+    shipments = Shipment.objects.all().order_by('-shipped_at')
+    return render(request, 'inventory/shipment_list.html', {'shipments': shipments})
+
+def ftp_stock_list(request):
+    from .services.kumho_ftp import KumhoFTP
+    import datetime
+    
+    ftp = KumhoFTP()
+    stock_data = []
+    filename = "Unknown"
+    timestamp = "-"
+
+    try:
+        ftp.connect()
+        filename, timestamp_dt = ftp._get_latest_stock_file()
+        if timestamp_dt:
+            timestamp = timestamp_dt.strftime("%Y-%m-%d %H:%M:%S")
+        else:
+            timestamp = "Unknown"
+        
+        # We want MORE columns than just EAN/Stock for the live view if possible.
+        # But `fetch_stock_file` is optimized for sync (only 2 cols).
+        # Let's do a raw read here for the "Live View" to show Name/SKU too.
+        # Re-using logic from debug scripts
+        import io
+        import pandas as pd
+        
+        bio = io.BytesIO()
+        ftp.ftp.retrbinary(f'RETR {filename}', bio.write)
+        bio.seek(0)
+        
+        # Parse Raw for Display
+        # Col 0: SKU, 1: Name, 4: Stock, 5: EAN
+        df_raw = pd.read_csv(
+            bio, 
+            sep=';', 
+            header=None, 
+            usecols=[0, 1, 4, 5], 
+            names=['sku', 'name', 'stock_raw', 'ean'],
+            dtype=str,
+            on_bad_lines='skip',
+            encoding='ISO-8859-1'
+        )
+        
+        # Clean Stock
+        df_raw['stock'] = pd.to_numeric(
+            df_raw['stock_raw'].str.replace(',', '.'), 
+            errors='coerce'
+        ).fillna(0).astype(int)
+        
+        stock_data = df_raw.to_dict('records')
+        
+    except Exception as e:
+        stock_data = []
+        filename = f"Error: {str(e)}"
+
+    context = {
+        'stock_data': stock_data,
+        'filename': filename,
+        'timestamp': timestamp,
+    }
+    return render(request, 'inventory/ftp_stock_list.html', context)
+
+from django.shortcuts import get_object_or_404
+
+def product_detail(request, sku):
+    product = get_object_or_404(Product, sku=sku)
+    return render(request, 'inventory/product_detail.html', {'product': product})

@@ -1,0 +1,370 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Products - Kumho Sync{% endblock %}
+{% block header %}Inventory{% endblock %}
+
+{% block content %}
+<!-- HORIZONTAL LAYOUT VERSION v2 - SYNTAX FIXED FINAL -->
+<style>
+    /* Top Filter Bar Styles */
+    .filter-bar {
+        background: #1e1e1e;
+        padding: 1rem;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+        display: flex;
+        gap: 1.5rem;
+        align-items: center;
+        flex-wrap: wrap;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        border: 1px solid #333;
+    }
+
+    .filter-group {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        margin: 0;
+    }
+
+    .filter-group label {
+        color: #b0b0b0;
+        font-weight: 500;
+        margin: 0;
+        white-space: nowrap;
+        font-size: 0.9rem;
+    }
+
+    .filter-select {
+        background: #121212;
+        border: 1px solid #444;
+        color: #e0e0e0;
+        padding: 0.5rem 2rem 0.5rem 0.8rem;
+        /* Space for arrow */
+        border-radius: 6px;
+        font-size: 0.9rem;
+        min-width: 160px;
+        cursor: pointer;
+    }
+
+    .filter-select:focus {
+        border-color: #2196f3;
+        outline: none;
+    }
+
+    .filter-actions {
+        margin-left: auto;
+        /* Push buttons to the right */
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+    }
+
+    .btn-icon {
+        background: #333;
+        border: none;
+        color: white;
+        padding: 0.5rem;
+        border-radius: 6px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.2s;
+    }
+
+    .btn-icon:hover {
+        background: #444;
+    }
+
+    .btn-primary {
+        background: #2196f3;
+        color: white;
+        border: none;
+        padding: 0.5rem 1.2rem;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .btn-primary:hover {
+        background: #1976d2;
+    }
+
+    .btn-reset {
+        color: #888;
+        text-decoration: none;
+        font-size: 0.9rem;
+        padding: 0.5rem;
+    }
+
+    .btn-reset:hover {
+        color: #ccc;
+    }
+
+    /* Search Bar Tweaks */
+    .search-container {
+        background: #1e1e1e;
+        padding: 1rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+    }
+
+    .search-input {
+        flex: 1;
+        background: #121212;
+        border: 1px solid #333;
+        color: white;
+        padding: 0.8rem 1.2rem;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: border-color 0.2s;
+    }
+
+    .search-input:focus {
+        border-color: #2196f3;
+        outline: none;
+    }
+
+    /* Table Styles */
+    .modern-table-container {
+        background: #1e1e1e;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        overflow: hidden;
+    }
+
+    .modern-table {
+        width: 100%;
+        border-collapse: collapse;
+        color: #e0e0e0;
+    }
+
+    .modern-table th {
+        background: #252525;
+        padding: 1rem 1.2rem;
+        text-align: left;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        letter-spacing: 0.5px;
+        color: #b0b0b0;
+        border-bottom: 1px solid #333;
+    }
+
+    .modern-table td {
+        padding: 1rem 1.2rem;
+        border-bottom: 1px solid #2a2a2a;
+        vertical-align: middle;
+        font-size: 0.95rem;
+    }
+
+    .modern-table tr:hover {
+        background-color: #2a2a2a;
+    }
+
+    .sku-text {
+        font-family: 'Consolas', monospace;
+        color: #90caf9;
+        font-weight: 500;
+    }
+
+    .ean-text {
+        font-family: 'Consolas', monospace;
+        color: #cfd8dc;
+        font-size: 0.85rem;
+    }
+
+    .badge {
+        padding: 0.25rem 0.6rem;
+        border-radius: 4px;
+        /* More rectangular like admin */
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .badge-success {
+        background: rgba(76, 175, 80, 0.15);
+        color: #66bb6a;
+        border: 1px solid rgba(76, 175, 80, 0.3);
+    }
+
+    .badge-danger {
+        background: rgba(244, 67, 54, 0.15);
+        color: #ef5350;
+        border: 1px solid rgba(244, 67, 54, 0.3);
+    }
+
+    .badge-warning {
+        background: rgba(255, 152, 0, 0.15);
+        color: #ffa726;
+        border: 1px solid rgba(255, 152, 0, 0.3);
+    }
+
+    .pagination-container {
+        margin-top: 2rem;
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .price-text {
+        font-weight: 600;
+        color: #fff;
+    }
+</style>
+
+<div style="display: flex; flex-direction: column;">
+
+    <!-- Top Filter Bar -->
+    <form method="get" class="filter-bar">
+        {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+
+        <div class="filter-group">
+            <label>Saison:</label>
+            <select name="saison" class="filter-select" onchange="this.form.submit()">
+                <option value="">Alle</option>
+                <option value="Sommer" {% if current_saison=='Sommer' %}selected{% endif %}>Sommer</option>
+                <option value="Winter" {% if current_saison=='Winter' %}selected{% endif %}>Winter</option>
+                <option value="Ganzjahres" {% if current_saison=='Ganzjahres' %}selected{% endif %}>Ganzjahres</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label>Marke:</label>
+            <select name="marke" class="filter-select" onchange="this.form.submit()">
+                <option value="">Alle</option>
+                {% for brand in brands %}
+                <option value="{{ brand }}" {% if current_marke==brand %}selected{% endif %}>{{ brand }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label>Modell:</label>
+            <select name="modell" class="filter-select" onchange="this.form.submit()">
+                <option value="">Alle</option>
+                {% for p in patterns %}
+                <option value="{{ p }}" {% if current_modell==p %}selected{% endif %}>{{ p }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            {% if current_saison or current_marke or current_modell or query %}
+            <a href="{% url 'product_list' %}" class="btn-reset">Filter zurücksetzen</a>
+            {% endif %}
+            <!-- Submit button is here as backup for no-js, but onchange handles it -->
+            <button type="submit" class="btn-primary">Filter</button>
+        </div>
+    </form>
+
+    <!-- Search Bar (Row 2) -->
+    <div class="search-container">
+        <form method="get" style="display: contents;">
+            <!-- Preserve Filters in Search -->
+            {% if current_saison %}<input type="hidden" name="saison" value="{{ current_saison }}">{% endif %}
+            {% if current_marke %}<input type="hidden" name="marke" value="{{ current_marke }}">{% endif %}
+            {% if current_modell %}<input type="hidden" name="modell" value="{{ current_modell }}">{% endif %}
+
+            <input type="text" name="q" class="search-input" value="{{ query }}"
+                placeholder="Suche nach Artikel, Name, EAN...">
+            <button type="submit" class="btn-primary" style="margin-left: 1rem;">Suchen</button>
+        </form>
+    </div>
+
+    <!-- Table -->
+    <div class="modern-table-container">
+        <table class="modern-table">
+            <thead>
+                <tr>
+                    <th>Artikel</th>
+                    <th>EAN</th>
+                    <th>Marke</th>
+                    <th>Dimensionen</th>
+                    <th>Modell</th>
+                    <th>Saison</th>
+                    <th>Bestand</th>
+                    <th>Preis (Netto)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in page_obj %}
+                <tr>
+                    <td>
+                        <div class="sku-text">
+                            <a href="{% url 'product_detail' product.sku %}"
+                                style="color: inherit; text-decoration: none; border-bottom: 1px dotted #90caf9;">{{
+                                product.sku }}</a>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="ean-text">{{ product.ean }}</div>
+                    </td>
+                    <td>
+                        {% if product.specs.manufacturer %}
+                        {{ product.specs.manufacturer }}
+                        {% else %}
+                        Kumho
+                        {% endif %}
+                    </td>
+                    <td>
+                        {{ product.get_dimension_display }}
+                    </td>
+                    <td style="font-weight: 500;">
+                        {{ product.get_model_display }}
+                    </td>
+                    <td>
+                        {{ product.get_season_display }}
+                    </td>
+                    <td>
+                        {% if product.stock_quantity > 10 %}
+                        <span class="badge badge-success">{{ product.stock_quantity }}</span>
+                        {% elif product.stock_quantity > 0 %}
+                        <span class="badge badge-warning">{{ product.stock_quantity }}</span>
+                        {% else %}
+                        <span class="badge badge-danger">0</span>
+                        {% endif %}
+                    </td>
+                    <td class="price-text">
+                        € {{ product.price_net }}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" style="padding: 3rem; text-align: center; color: #666;">
+                        Keine Produkte gefunden.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination-container">
+        {% if page_obj.has_previous %}
+        <a href="?page=1{% if query %}&q={{ query }}{% endif %}" class="btn-icon" title="First">&laquo;</a>
+        <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}" class="btn-icon"
+            title="Previous">Prev</a>
+        {% endif %}
+
+        <span
+            style="padding: 0.5rem 1rem; color: #888; background: #1e1e1e; border-radius: 6px; display: flex; align-items: center;">
+            Seite {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}" class="btn-icon"
+            title="Next">Next</a>
+        <a href="?page={{ page_obj.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}" class="btn-icon"
+            title="Last">&raquo;</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

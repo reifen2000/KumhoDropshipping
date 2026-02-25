@@ -1,0 +1,45 @@
+/* Custom Admin Styles for Kumho Middleware */
+
+/* Force headers out of boxes */
+#changelist-filter .card {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    margin-bottom: 20px !important;
+}
+
+#changelist-filter .card-header {
+    background: transparent !important;
+    border: none !important;
+    color: #333 !important;
+    font-weight: 800 !important;
+    text-transform: uppercase !important;
+    font-size: 0.85rem !important;
+    padding: 0 0 5px 0 !important;
+    margin-bottom: 5px !important;
+}
+
+#changelist-filter .card-body {
+    background: #fff !important;
+    border: 1px solid #ddd !important;
+    border-radius: 5px !important;
+    padding: 10px !important;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Remove default Jazzmin icons/styles in header if any */
+#changelist-filter .card-header::after,
+#changelist-filter .card-header::before {
+    display: none !important;
+}
+
+#changelist-filter .card-body li {
+    list-style: none !important;
+    margin-bottom: 5px !important;
+}
+
+#changelist-filter .card-body li.selected {
+    font-weight: bold;
+    color: #2780e3;
+    /* Flatly Blue */
+}

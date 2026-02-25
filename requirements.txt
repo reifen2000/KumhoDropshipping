@@ -1,0 +1,14 @@
+Django>=4.2,<5.0
+djangorestframework
+django-jazzmin
+celery
+redis
+psycopg2-binary
+pandas
+boto3
+langchain
+langchain-openai
+langchain-community
+langgraph
+python-dotenv
+openai

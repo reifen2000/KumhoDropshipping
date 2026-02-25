@@ -1,0 +1,91 @@
+{% extends 'admin/change_list.html' %}
+{% load i18n admin_urls %}
+
+{% block object-tools-items %}
+<li>
+    <a href="{% url 'admin:product_missing_eans' %}" class="historylink" style="background: #17a2b8; color: white;">
+        Check Missing EANs
+    </a>
+</li>
+<li>
+    <a href="{% url 'admin:import_pricat' %}" class="addlink">
+        Import Pricat (CSV)
+    </a>
+</li>
+{{ block.super }}
+{% endblock %}
+
+{% block result_list %}
+<div
+    style="padding: 15px; background: #f8f9fa; border: 1px solid #dee2e6; margin-bottom: 20px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center;">
+    <div style="font-size: 1.1rem;">
+        <strong>Total Stock (Selection):</strong>
+        <span style="color: #28a745; font-weight: bold; font-size: 1.3rem; margin-left: 10px;">{{ total_stock }}</span>
+    </div>
+    <div style="color: #666; font-size: 0.9rem;">
+        <em>Sum of stock for all {{ cl.result_count }} displayed products.</em>
+    </div>
+</div>
+{{ block.super }}
+{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+    /* Custom Filter Styling - Visibility Fix */
+
+    /* 1. Reset the Main Filter Container */
+    #changelist-filter {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+    }
+
+    /* 2. Target ALL potential Headers/Titles */
+    #changelist-filter h2,
+    #changelist-filter h3,
+    #changelist-filter h4,
+    #changelist-filter .card-header,
+    #changelist-filter legend,
+    #changelist-filter div.title {
+        background: transparent !important;
+        background-color: transparent !important;
+        border: none !important;
+        color: #000 !important;
+        /* Force Black Text */
+        font-weight: 800 !important;
+        text-transform: uppercase !important;
+        font-size: 0.9rem !important;
+        padding: 10px 0 5px 0 !important;
+        margin: 10px 0 5px 0 !important;
+        display: block !important;
+        /* Force Show */
+        visibility: visible !important;
+        opacity: 1 !important;
+        position: static !important;
+        /* Prevent weird positioning */
+        width: 100% !important;
+    }
+
+    /* 3. Target the List of Options (The Box) */
+    #changelist-filter ul,
+    #changelist-filter .card-body,
+    #changelist-filter .list-group {
+        background: #fff !important;
+        border: 1px solid #ddd !important;
+        border-radius: 5px !important;
+        padding: 10px !important;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+        margin-bottom: 0 !important;
+        display: block !important;
+    }
+
+    /* 4. Hide Jazzmin clutter, but NOT the text */
+    #changelist-filter .card-header i,
+    #changelist-filter .card-header::before,
+    #changelist-filter .card-header::after {
+        display: none !important;
+    }
+</style>
+{% endblock %}

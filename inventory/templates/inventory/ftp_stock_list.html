@@ -1,0 +1,140 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Live FTP Data - Kumho Sync{% endblock %}
+{% block header %}Live FTP Server Data{% endblock %}
+
+{% block content %}
+<style>
+    .server-status {
+        background: #1e1e1e;
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        border-left: 4px solid #2196f3;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .status-dot {
+        width: 10px;
+        height: 10px;
+        background-color: #4caf50;
+        border-radius: 50%;
+        box-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
+    }
+
+    .refresh-btn {
+        background-color: #2196f3;
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        cursor: pointer;
+        text-decoration: none;
+        font-size: 0.9rem;
+        margin-left: auto;
+    }
+
+    .refresh-btn:hover {
+        background-color: #1976d2;
+    }
+
+    .ftp-table-container {
+        background: #1e1e1e;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        overflow: hidden;
+    }
+
+    .ftp-table {
+        width: 100%;
+        border-collapse: collapse;
+        color: #e0e0e0;
+    }
+
+    .ftp-table th {
+        background: #151515;
+        padding: 1rem;
+        text-align: left;
+        color: #90caf9;
+        /* Blue accent for Server Data */
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        border-bottom: 1px solid #333;
+    }
+
+    .ftp-table td {
+        padding: 1rem;
+        border-bottom: 1px solid #2a2a2a;
+        font-family: 'Consolas', monospace;
+        /* Monospace for raw data */
+        font-size: 0.95rem;
+    }
+
+    .ftp-table tr:hover {
+        background-color: #252525;
+    }
+
+    .stock-high {
+        color: #66bb6a;
+        font-weight: bold;
+    }
+
+    .stock-low {
+        color: #ffa726;
+        font-weight: bold;
+    }
+
+    .stock-zero {
+        color: #ef5350;
+        font-weight: bold;
+    }
+</style>
+
+<div class="server-status">
+    <div class="status-dot"></div>
+    <div>
+        <strong>Connected to FTP:</strong> ftp.kumhotire.de<br>
+        <span style="color: #888; font-size: 0.9rem;">File: {{ filename }} | Timestamp: {{ timestamp }}</span>
+    </div>
+    <a href="." class="refresh-btn">Refetch Data</a>
+</div>
+
+<div class="ftp-table-container">
+    <table class="ftp-table">
+        <thead>
+            <tr>
+                <th>Row #</th>
+                <th>SKU (Col 0)</th>
+                <th>Name (Col 1)</th>
+                <th>EAN (Col 5)</th>
+                <th>Stock (Col 4)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in stock_data %}
+            <tr>
+                <td style="color: #666;">{{ forloop.counter }}</td>
+                <td>{{ row.sku }}</td>
+                <td style="font-family: 'Inter', sans-serif;">{{ row.name }}</td>
+                <td>{{ row.ean }}</td>
+                <td>
+                    {% if row.stock > 10 %}
+                    <span class="stock-high">{{ row.stock }}</span>
+                    {% elif row.stock > 0 %}
+                    <span class="stock-low">{{ row.stock }}</span>
+                    {% else %}
+                    <span class="stock-zero">0</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="padding: 2rem; text-align: center;">No data found in file.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
