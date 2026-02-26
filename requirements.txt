@@ -12,3 +12,4 @@ langchain-community
 langgraph
 python-dotenv
 openai
+gunicorn
