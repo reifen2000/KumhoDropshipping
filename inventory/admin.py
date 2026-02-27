@@ -374,6 +374,9 @@ class ProductAdmin(admin.ModelAdmin):
         return response
 
     def import_pricat(self, request):
+        from pricing.services import calculate_ek
+        from decimal import Decimal
+        
         if request.method == "POST":
             form = CsvImportForm(request.POST, request.FILES)
             if form.is_valid():
@@ -435,15 +438,21 @@ class ProductAdmin(admin.ModelAdmin):
                                 stock_val = 0
                                 
                             try:
-                                price_val = float(str(price_raw).replace(',', '.'))
+                                price_val = Decimal(str(price_raw).replace(',', '.'))
                             except:
-                                price_val = 0.0
+                                price_val = Decimal('0.00')
+
+                            # Calculate Net Cost based on Pricing Engine 
+                            season_raw = clean_row.get('season') or clean_row.get('saison') or ''
+                            p_data = {'brand': 'Kumho', 'season': season_raw, 'diameter': int(diameter) if diameter and str(diameter).isdigit() else 0}
+                            calculated_net_cost = calculate_ek(p_data, price_val)
 
                             Product.objects.update_or_create(
                                 sku=sku,
                                 defaults={
                                     'stock_quantity': stock_val,
-                                    'net_cost': price_val,
+                                    'kb_price': price_val,
+                                    'net_cost': calculated_net_cost,
                                     'name': description,
                                     'ean': row.get('ean'),
                                     

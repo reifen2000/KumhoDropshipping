@@ -109,6 +109,14 @@
                 <div class="row g-3">
                     <div class="col-4">
                         <div class="card border border-light-subtle rounded-3 text-center h-100 shadow-sm pt-3 pb-2">
+                            <i class="fas fa-volume-up text-warning mb-2 fs-5"></i>
+                            <div class="small fw-bold text-muted text-uppercase" style="font-size:0.7rem;">Noise Level</div>
+                            <div class="fw-bold fs-5 text-dark mt-1">{{ product.specs.noise_performance|default:product.specs.noise_db|default:'-' }} <span class="fs-6 text-muted">dB</span></div>
+                            <div class="badge bg-secondary mt-1 rounded-pill px-3">{{ product.specs.noise_class|default:'-' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="card border border-light-subtle rounded-3 text-center h-100 shadow-sm pt-3 pb-2">
                             <i class="fas fa-gas-pump text-success mb-2 fs-5"></i>
                             <div class="small fw-bold text-muted text-uppercase" style="font-size:0.7rem;">Fuel / Roll. Res.</div>
                             <div class="fw-bold fs-4 text-dark mt-1">{{ product.specs.rolling_resistance|default:'-' }}</div>
@@ -119,14 +127,6 @@
                             <i class="fas fa-cloud-rain text-info mb-2 fs-5"></i>
                             <div class="small fw-bold text-muted text-uppercase" style="font-size:0.7rem;">Wet Grip</div>
                             <div class="fw-bold fs-4 text-dark mt-1">{{ product.specs.wet_grip|default:'-' }}</div>
-                        </div>
-                    </div>
-                    <div class="col-4">
-                        <div class="card border border-light-subtle rounded-3 text-center h-100 shadow-sm pt-3 pb-2">
-                            <i class="fas fa-volume-up text-warning mb-2 fs-5"></i>
-                            <div class="small fw-bold text-muted text-uppercase" style="font-size:0.7rem;">Noise Level</div>
-                            <div class="fw-bold fs-5 text-dark mt-1">{{ product.specs.noise_db|default:'-' }} <span class="fs-6 text-muted">dB</span></div>
-                            <div class="badge bg-secondary mt-1 rounded-pill px-3">{{ product.specs.noise_class|default:'-' }}</div>
                         </div>
                     </div>
                 </div>
