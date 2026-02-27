@@ -80,30 +80,54 @@
                 <h6 class="m-0 fw-bold text-dark"><i class="fas fa-cogs me-2 text-primary"></i> Technical Specs</h6>
             </div>
             <div class="card-body">
+                <h6 class="text-uppercase fw-bold text-muted small mb-3">Dimensions</h6>
+                <div class="row g-3 mb-4">
+                    <div class="col-4">
+                        <div class="card border border-light-subtle rounded-3 text-center h-100 shadow-sm pt-3 pb-2">
+                            <i class="fas fa-arrows-alt-h text-primary mb-2 fs-5"></i>
+                            <div class="small fw-bold text-muted text-uppercase" style="font-size:0.7rem;">Width (mm)</div>
+                            <div class="fw-bold fs-5 text-dark mt-1">{{ product.width|default:'-' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="card border border-light-subtle rounded-3 text-center h-100 shadow-sm pt-3 pb-2">
+                            <i class="fas fa-compress-arrows-alt text-primary mb-2 fs-5"></i>
+                            <div class="small fw-bold text-muted text-uppercase" style="font-size:0.7rem;">Aspect Ratio</div>
+                            <div class="fw-bold fs-5 text-dark mt-1">{{ product.ratio|default:'-' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="card border border-light-subtle rounded-3 text-center h-100 shadow-sm pt-3 pb-2">
+                            <i class="fas fa-life-ring text-primary mb-2 fs-5"></i>
+                            <div class="small fw-bold text-muted text-uppercase" style="font-size:0.7rem;">Rim (inch)</div>
+                            <div class="fw-bold fs-5 text-dark mt-1">{{ product.diameter|default:'-' }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h6 class="text-uppercase fw-bold text-muted small mb-3">EU Label Performance</h6>
                 <div class="row g-3">
-                    <div class="col-6">
-                        <div class="small text-muted fw-bold text-uppercase mb-1">Fuel Efficiency</div>
-                        <div class="fw-medium">{{ product.specs.rolling_resistance|default:'-' }}</div>
+                    <div class="col-4">
+                        <div class="card border border-light-subtle rounded-3 text-center h-100 shadow-sm pt-3 pb-2">
+                            <i class="fas fa-gas-pump text-success mb-2 fs-5"></i>
+                            <div class="small fw-bold text-muted text-uppercase" style="font-size:0.7rem;">Fuel / Roll. Res.</div>
+                            <div class="fw-bold fs-4 text-dark mt-1">{{ product.specs.rolling_resistance|default:'-' }}</div>
+                        </div>
                     </div>
-                    <div class="col-6">
-                        <div class="small text-muted fw-bold text-uppercase mb-1">Wet Grip</div>
-                        <div class="fw-medium">{{ product.specs.wet_grip|default:'-' }}</div>
+                    <div class="col-4">
+                        <div class="card border border-light-subtle rounded-3 text-center h-100 shadow-sm pt-3 pb-2">
+                            <i class="fas fa-cloud-rain text-info mb-2 fs-5"></i>
+                            <div class="small fw-bold text-muted text-uppercase" style="font-size:0.7rem;">Wet Grip</div>
+                            <div class="fw-bold fs-4 text-dark mt-1">{{ product.specs.wet_grip|default:'-' }}</div>
+                        </div>
                     </div>
-                    <div class="col-6">
-                        <div class="small text-muted fw-bold text-uppercase mb-1">Noise Level</div>
-                        <div class="fw-medium">{{ product.specs.noise_db|default:'-' }} dB ({{ product.specs.noise_class|default:'' }})</div>
-                    </div>
-                    <div class="col-6">
-                        <div class="small text-muted fw-bold text-uppercase mb-1">Diameter</div>
-                        <div class="fw-medium">{{ product.specs.rim_inch|default:'-' }} inch</div>
-                    </div>
-                    <div class="col-6">
-                        <div class="small text-muted fw-bold text-uppercase mb-1">Runflat (ROF)</div>
-                        <div class="fw-medium">{% if 'XRP' in product.specs.design_2 or 'ROF' in product.name %}Yes{% else %}No{% endif %}</div>
-                    </div>
-                    <div class="col-6">
-                        <div class="small text-muted fw-bold text-uppercase mb-1">Reinforced (XL)</div>
-                        <div class="fw-medium">{% if 'XL' in product.specs.rfd or 'XL' in product.name %}Yes{% else %}No{% endif %}</div>
+                    <div class="col-4">
+                        <div class="card border border-light-subtle rounded-3 text-center h-100 shadow-sm pt-3 pb-2">
+                            <i class="fas fa-volume-up text-warning mb-2 fs-5"></i>
+                            <div class="small fw-bold text-muted text-uppercase" style="font-size:0.7rem;">Noise Level</div>
+                            <div class="fw-bold fs-5 text-dark mt-1">{{ product.specs.noise_db|default:'-' }} <span class="fs-6 text-muted">dB</span></div>
+                            <div class="badge bg-secondary mt-1 rounded-pill px-3">{{ product.specs.noise_class|default:'-' }}</div>
+                        </div>
                     </div>
                 </div>
             </div>
