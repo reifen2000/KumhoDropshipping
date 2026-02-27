@@ -211,25 +211,21 @@ def ftp_stock_list(request):
         bio.seek(0)
         
         # Parse Raw for Display
-        # Col 0: SKU, 1: Name, 4: Stock, 5: EAN
+        # The HTML template expects list indices: `row.1` (SKU), `row.3`, `row.5` (EAN), `row.7` (Stock), `row.8` (EK Price)
         df_raw = pd.read_csv(
             bio, 
             sep=';', 
             header=None, 
-            usecols=[0, 1, 4, 5], 
-            names=['sku', 'name', 'stock_raw', 'ean'],
             dtype=str,
             on_bad_lines='skip',
             encoding='ISO-8859-1'
         )
         
-        # Clean Stock
-        df_raw['stock'] = pd.to_numeric(
-            df_raw['stock_raw'].str.replace(',', '.'), 
-            errors='coerce'
-        ).fillna(0).astype(int)
-        
-        stock_data = df_raw.to_dict('records')
+        # Clean the stock column (index 7) for safe > '10' comparison in HTML
+        if 7 in df_raw.columns:
+            df_raw[7] = df_raw[7].fillna("0").str.replace(',', '.').str.split('.').str[0]
+            
+        stock_data = df_raw.head(50).fillna("").values.tolist()
         
     except Exception as e:
         stock_data = []
