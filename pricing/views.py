@@ -55,6 +55,11 @@ class DiscountRuleListView(StaffRequiredMixin, ListView):
     template_name = 'pricing/discountrule_list.html'
     context_object_name = 'rules'
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['form'] = DiscountRuleForm()
+        return context
+
 class DiscountRuleCreateView(StaffRequiredMixin, CreateView):
     model = DiscountRule
     form_class = DiscountRuleForm

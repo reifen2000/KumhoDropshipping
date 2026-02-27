@@ -8,35 +8,108 @@
         <h3 class="mb-1 text-dark fw-bold">Pricing Algorithms Engine</h3>
         <p class="text-muted small mb-0">Control automated margin discounts applied to incoming FTP products.</p>
     </div>
-    <a href="{% url 'pricing:discount_rule_create' %}" class="btn btn-primary shadow-sm">
-        <i class="fas fa-plus me-1"></i> New Pricing Rule
-    </a>
+    <div class="dropdown">
+        <button class="btn btn-outline-secondary dropdown-toggle shadow-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fas fa-cog me-1"></i> Management
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
+            <li><a class="dropdown-item text-danger" href="{% url 'pricing:discount_rule_create' %}"><i class="fas fa-trash me-2"></i> Mass Delete</a></li>
+        </ul>
+    </div>
 </div>
 
-<!-- AI Agent Chat Box -->
-<div class="card shadow-sm border-0 rounded-4 mb-4" style="background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);">
-    <div class="card-body p-4">
-        <div class="d-flex align-items-center mb-3">
-            <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-2 me-3" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;">
-                <i class="fas fa-robot fa-lg"></i>
+<div class="row g-4 mb-4">
+    <!-- Left: AI Agent Chat Box -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 rounded-4 h-100" style="background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);">
+            <div class="card-body p-4 d-flex flex-column">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-2 me-3" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-robot fa-lg"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-0 text-dark">Pricing Agent Copilot</h5>
+                        <small class="text-muted">Type naturally: "Apply 3€ discount to all 17-inch Summer tires"</small>
+                    </div>
+                </div>
+                <div class="input-group shadow-sm rounded-4 overflow-hidden border mt-auto mb-2">
+                    <span class="input-group-text bg-white border-0 text-muted"><i class="fas fa-magic"></i></span>
+                    <input type="text" id="agentInput" class="form-control border-0 px-2" placeholder="Tell me what to build...">
+                    <button class="btn btn-dark px-4 fw-bold" id="agentBtn" onclick="sendAgentCommand()">Generate</button>
+                </div>
+                <div id="agentLoading" class="mt-2 text-muted small d-none">
+                    <i class="fas fa-circle-notch fa-spin me-2"></i> Parsing natural language intent...
+                </div>
+                <div id="agentResponse" class="mt-2 small fw-bold d-none p-3 rounded-3">
+                </div>
             </div>
-            <div>
-                <h5 class="fw-bold mb-0 text-dark">Pricing Agent Copilot</h5>
-                <small class="text-muted">Type naturally: "Apply 3€ discount to all 17-inch Summer tires"</small>
+        </div>
+    </div>
+
+    <!-- Right: Quick Manual Insert Form -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 rounded-4 h-100">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h6 class="m-0 fw-bold text-dark"><i class="fas fa-sliders-h me-2 text-primary"></i> Direct Manual Insert</h6>
+                <a href="{% url 'pricing:discount_rule_create' %}" class="small text-decoration-none">Advanced View <i class="fas fa-arrow-right"></i></a>
             </div>
-        </div>
-        <div class="input-group input-group-lg shadow-sm rounded-4 overflow-hidden border">
-            <span class="input-group-text bg-white border-0 text-muted"><i class="fas fa-magic"></i></span>
-            <input type="text" id="agentInput" class="form-control border-0 px-2" placeholder="Tell me what discount or markup to build...">
-            <button class="btn btn-dark px-4 fw-bold" id="agentBtn" onclick="sendAgentCommand()">Generate</button>
-        </div>
-        <div id="agentLoading" class="mt-3 text-muted small d-none">
-            <i class="fas fa-circle-notch fa-spin me-2"></i> Parsing natural language intent...
-        </div>
-        <div id="agentResponse" class="mt-3 small fw-bold d-none p-3 rounded-3">
+            <div class="card-body p-4">
+                <form method="post" action="{% url 'pricing:discount_rule_create' %}">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-6">
+                            {{ form.brand.label_tag }}
+                            {{ form.brand }}
+                        </div>
+                        <div class="col-6">
+                            {{ form.season.label_tag }}
+                            {{ form.season }}
+                        </div>
+                        <div class="col-6">
+                            {{ form.operation_type.label_tag }}
+                            {{ form.operation_type }}
+                        </div>
+                        <div class="col-6">
+                            {{ form.operation_direction.label_tag }}
+                            {{ form.operation_direction }}
+                        </div>
+                        <div class="col-8">
+                            {{ form.discount_percentage.label_tag }}
+                            {{ form.discount_percentage }}
+                        </div>
+                        <div class="col-4 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100 fw-bold shadow-sm">Save Rule</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 </div>
+
+<style>
+    /* Clean up the django raw form inputs */
+    .card-body form input, .card-body form select {
+        width: 100%;
+        padding: 0.375rem 0.75rem;
+        font-size: 0.9rem;
+        font-weight: 400;
+        line-height: 1.5;
+        color: #212529;
+        background-color: #f8f9fa;
+        background-clip: padding-box;
+        border: 1px solid #dee2e6;
+        border-radius: 0.375rem;
+        transition: border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+    }
+    .card-body form label {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        color: #6c757d;
+        font-weight: bold;
+        margin-bottom: 0.2rem;
+    }
+</style>
 
 <script>
     function sendAgentCommand() {

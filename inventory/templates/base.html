@@ -135,8 +135,11 @@
                         </li>
                     </ul>
                 </li>
-                <li>
+                <li class="{% if request.resolver_match.url_name == 'discount_rule_list' %}active{% endif %}">
                     <a href="{% url 'pricing:discount_rule_list' %}"><i class="fas fa-tags fa-fw me-2"></i> Pricing Engine</a>
+                </li>
+                <li class="{% if request.resolver_match.url_name == 'ftp_stock_list' %}active{% endif %}">
+                    <a href="{% url 'ftp_stock_list' %}"><i class="fas fa-satellite-dish fa-fw me-2"></i> Live FTP Data</a>
                 </li>
                 
                 <p class="text-uppercase fw-bold text-muted small ms-3 mb-1 mt-4">System Management</p>
