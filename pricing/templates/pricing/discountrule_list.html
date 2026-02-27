@@ -51,19 +51,31 @@
         <div class="card shadow-sm border-0 rounded-4 h-100">
             <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
                 <h6 class="m-0 fw-bold text-dark"><i class="fas fa-sliders-h me-2 text-primary"></i> Direct Manual Insert</h6>
-                <a href="{% url 'pricing:discount_rule_create' %}" class="small text-decoration-none">Advanced View <i class="fas fa-arrow-right"></i></a>
+                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill px-2 py-1 small">Advanced Mode</span>
             </div>
             <div class="card-body p-4">
                 <form method="post" action="{% url 'pricing:discount_rule_create' %}">
                     {% csrf_token %}
                     <div class="row g-3">
-                        <div class="col-6">
+                        <div class="col-4">
                             {{ form.brand.label_tag }}
                             {{ form.brand }}
                         </div>
-                        <div class="col-6">
+                        <div class="col-4">
                             {{ form.season.label_tag }}
                             {{ form.season }}
+                        </div>
+                        <div class="col-4">
+                            {{ form.priority.label_tag }}
+                            {{ form.priority }}
+                        </div>
+                        <div class="col-6">
+                            {{ form.diameter_min.label_tag }}
+                            {{ form.diameter_min }}
+                        </div>
+                        <div class="col-6">
+                            {{ form.diameter_max.label_tag }}
+                            {{ form.diameter_max }}
                         </div>
                         <div class="col-6">
                             {{ form.operation_type.label_tag }}
