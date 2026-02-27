@@ -12,7 +12,13 @@ DEBUG = True
 
 ALLOWED_HOSTS = ['*']
 
-CSRF_TRUSTED_ORIGINS = ['https://kumhopricing.tire-network.eu']
+CSRF_TRUSTED_ORIGINS = [
+    'https://kumhopricing.tire-network.eu',
+    'http://kumhopricing.tire-network.eu',
+    'https://kumhopricing.tire-network.eu:443',
+    'http://kumhopricing.tire-network.eu:80',
+    'https://*.tire-network.eu',
+]
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 # Application definition
