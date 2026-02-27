@@ -87,9 +87,9 @@
                     <th class="py-3">Model</th>
                     <th class="py-3 text-center">Season</th>
                     <th class="py-3 text-center">Stock</th>
-                    <th class="py-3 text-end">Net Cost</th>
-                    <th class="py-3 text-end">Sales Price</th>
-                    <th class="py-3 text-end pe-4">Details</th>
+                    <th class="py-3 text-center">Net Cost</th>
+                    <th class="py-3 text-center">Sales Price</th>
+                    <th class="py-3 text-center pe-4">Details</th>
                 </tr>
             </thead>
             <tbody>
@@ -118,13 +118,13 @@
                         <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 rounded-pill px-2 py-1">0</span>
                         {% endif %}
                     </td>
-                    <td class="text-end fw-bold text-dark">
+                    <td class="text-center fw-bold text-dark">
                         € {{ product.net_cost }}
                     </td>
-                    <td class="text-end fw-bold text-primary">
+                    <td class="text-center fw-bold text-primary">
                         € {{ product.sales_price }}
                     </td>
-                    <td class="text-end pe-4">
+                    <td class="text-center pe-4">
                         <button type="button" class="btn btn-sm btn-outline-primary fw-bold rounded-pill shadow-sm px-3" data-bs-toggle="modal" data-bs-target="#historyModal{{ product.id }}">
                             <i class="fas fa-history me-1"></i> History
                         </button>
