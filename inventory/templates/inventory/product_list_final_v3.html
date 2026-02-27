@@ -2,6 +2,14 @@
 
 {% block title %}Products - Kumho Dropshipping{% endblock %}
 
+{% block extra_css %}
+<style>
+    .group-hover-show .action-fabs { display: none !important; }
+    .group-hover-show:hover .action-fabs { display: flex !important; }
+    .group-hover-show { min-height: 40px; justify-content: center; }
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h3 class="mb-0 text-dark fw-bold">Active Inventory</h3>
@@ -74,6 +82,27 @@
     </div>
 </div>
 
+<!-- Ghost Price Notification Hub -->
+{% if pending_updates_count > 0 %}
+<div class="alert alert-warning shadow-sm border-warning border-opacity-50 d-flex justify-content-between align-items-center mb-4 sticky-top z-3" style="top: 15px;">
+    <div>
+        <h6 class="mb-0 fw-bold text-dark"><i class="fas fa-exclamation-triangle text-warning me-2"></i> {{ pending_updates_count }} Price Updates Pending Approval</h6>
+        <p class="mb-0 small text-muted mt-1">Algorithmic and API pricing suggestions are awaiting your review.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="?q={{ query }}&saison={{ current_saison|default:'' }}&marke={{ current_marke|default:'' }}&modell={{ current_modell|default:'' }}&has_suggestion=true" class="btn btn-sm btn-outline-dark fw-bold bg-white shadow-sm">
+            <i class="fas fa-filter me-1"></i> Review All
+        </a>
+        <form method="post" action="{% url 'bulk_approve_prices' %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-dark fw-bold shadow-sm">
+                <i class="fas fa-check-double me-1"></i> Approve All
+            </button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
 <!-- Table Container -->
 <div class="card shadow-sm border-0 mb-4 overflow-hidden">
     <div class="table-responsive">
@@ -92,7 +121,7 @@
                     <th class="py-3 text-center pe-4">Details</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
                 {% for product in page_obj %}
                 <tr>
                     <td class="ps-4">
@@ -118,11 +147,45 @@
                         <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 rounded-pill px-2 py-1">0</span>
                         {% endif %}
                     </td>
-                    <td class="text-center fw-bold text-dark">
-                        € {{ product.net_cost }}
+                    <td class="text-center align-middle" id="nc-cell-{{ product.sku }}">
+                        {% if product.suggested_net_cost and product.suggested_net_cost != product.net_cost %}
+                            <div class="d-flex flex-column align-items-center position-relative group-hover-show" style="min-width: 80px;">
+                                <div>
+                                    <del class="text-muted small">€ {{ product.net_cost }}</del>
+                                    {% if product.suggested_net_cost > product.net_cost %}
+                                        <span class="fw-bold text-success ms-1">€ {{ product.suggested_net_cost }}</span>
+                                    {% else %}
+                                        <span class="fw-bold text-danger ms-1">€ {{ product.suggested_net_cost }}</span>
+                                    {% endif %}
+                                </div>
+                                <div class="position-absolute bg-white shadow border rounded p-1 d-none action-fabs" style="top: -30px; z-index: 10;">
+                                    <button hx-post="{% url 'approve_price' product.sku 'net_cost' %}" hx-target="#nc-cell-{{ product.sku }}" hx-swap="innerHTML" class="btn btn-sm btn-success py-0 px-2 shadow-sm rounded-pill"><i class="fas fa-check"></i></button>
+                                    <button hx-post="{% url 'reject_price' product.sku 'net_cost' %}" hx-target="#nc-cell-{{ product.sku }}" hx-swap="innerHTML" class="btn btn-sm btn-danger py-0 px-2 shadow-sm rounded-pill ms-1"><i class="fas fa-times"></i></button>
+                                </div>
+                            </div>
+                        {% else %}
+                            <span class="fw-bold text-dark">€ {{ product.net_cost }}</span>
+                        {% endif %}
                     </td>
-                    <td class="text-center fw-bold text-primary">
-                        € {{ product.sales_price }}
+                    <td class="text-center align-middle" id="sp-cell-{{ product.sku }}">
+                        {% if product.suggested_sales_price and product.suggested_sales_price != product.sales_price %}
+                            <div class="d-flex flex-column align-items-center position-relative group-hover-show" style="min-width: 80px;">
+                                <div>
+                                    <del class="text-muted small">€ {{ product.sales_price }}</del>
+                                    {% if product.suggested_sales_price > product.sales_price %}
+                                        <span class="fw-bold text-success ms-1">€ {{ product.suggested_sales_price }}</span>
+                                    {% else %}
+                                        <span class="fw-bold text-danger ms-1">€ {{ product.suggested_sales_price }}</span>
+                                    {% endif %}
+                                </div>
+                                <div class="position-absolute bg-white shadow border rounded p-1 d-none action-fabs" style="top: -30px; z-index: 10;">
+                                    <button hx-post="{% url 'approve_price' product.sku 'sales_price' %}" hx-target="#sp-cell-{{ product.sku }}" hx-swap="innerHTML" class="btn btn-sm btn-success py-0 px-2 shadow-sm rounded-pill"><i class="fas fa-check"></i></button>
+                                    <button hx-post="{% url 'reject_price' product.sku 'sales_price' %}" hx-target="#sp-cell-{{ product.sku }}" hx-swap="innerHTML" class="btn btn-sm btn-danger py-0 px-2 shadow-sm rounded-pill ms-1"><i class="fas fa-times"></i></button>
+                                </div>
+                            </div>
+                        {% else %}
+                            <span class="fw-bold text-primary">€ {{ product.sales_price }}</span>
+                        {% endif %}
                     </td>
                     <td class="text-center pe-4">
                         <button type="button" class="btn btn-sm btn-outline-primary fw-bold rounded-pill shadow-sm px-3" data-bs-toggle="modal" data-bs-target="#historyModal{{ product.id }}">

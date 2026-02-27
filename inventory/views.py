@@ -117,6 +117,9 @@ def product_list(request):
                 # each part must exist in d1 OR d2
                 query_obj &= (Q(specs__design_1__icontains=p) | Q(specs__design_2__icontains=p))
             products = products.filter(query_obj)
+            
+    if request.GET.get('has_suggestion') == 'true':
+        products = products.filter(Q(suggested_net_cost__isnull=False) | Q(suggested_sales_price__isnull=False))
         
     # Get options for filters
     # We need to iterate to extract 'calculated' fields like the Admin does
@@ -156,6 +159,7 @@ def product_list(request):
     paginator = Paginator(products, 50) # 50 per page
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
+    pending_updates_count = Product.objects.filter(Q(suggested_net_cost__isnull=False) | Q(suggested_sales_price__isnull=False)).count()
     
     context = {
         'page_obj': page_obj,
@@ -165,6 +169,7 @@ def product_list(request):
         'current_saison': saison_filter,
         'current_marke': marke_filter,
         'current_modell': modell_filter,
+        'pending_updates_count': pending_updates_count,
     }
     return render(request, 'inventory/product_list_final_v3.html', context)
 
@@ -262,3 +267,72 @@ from django.shortcuts import get_object_or_404
 def product_detail(request, sku):
     product = get_object_or_404(Product, sku=sku)
     return render(request, 'inventory/product_detail.html', {'product': product})
+
+from django.http import HttpResponse
+from django.views.decorators.http import require_POST
+
+@login_required
+@require_POST
+def approve_price(request, sku, price_type):
+    product = get_object_or_404(Product, sku=sku)
+    if price_type == 'net_cost' and product.suggested_net_cost:
+        product.net_cost = product.suggested_net_cost
+        product.suggested_net_cost = None
+        product.save()
+        return HttpResponse(f'<span class="fw-bold text-dark">{product.net_cost} €</span>')
+    elif price_type == 'sales_price' and product.suggested_sales_price:
+        product.sales_price = product.suggested_sales_price
+        product.suggested_sales_price = None
+        product.save()
+        return HttpResponse(f'<span class="fw-bold text-dark">{product.sales_price} €</span>')
+    return HttpResponse('')
+
+@login_required
+@require_POST
+def reject_price(request, sku, price_type):
+    from .models import PriceRejectionLog
+    product = get_object_or_404(Product, sku=sku)
+    
+    if price_type == 'net_cost' and product.suggested_net_cost:
+        PriceRejectionLog.objects.create(
+            product=product,
+            price_type='net_cost',
+            rejected_price=product.suggested_net_cost
+        )
+        product.suggested_net_cost = None
+        product.save()
+        return HttpResponse(f'<span class="fw-bold text-dark">{product.net_cost} €</span>')
+        
+    elif price_type == 'sales_price' and product.suggested_sales_price:
+        PriceRejectionLog.objects.create(
+            product=product,
+            price_type='sales_price',
+            rejected_price=product.suggested_sales_price
+        )
+        product.suggested_sales_price = None
+        product.save()
+        return HttpResponse(f'<span class="fw-bold text-dark">{product.sales_price} €</span>')
+        
+    return HttpResponse('')
+
+@login_required
+@require_POST
+def bulk_approve_prices(request):
+    # Approve all pending net costs
+    pending_net = Product.objects.filter(suggested_net_cost__isnull=False)
+    for p in pending_net:
+        p.net_cost = p.suggested_net_cost
+        p.suggested_net_cost = None
+        p.save()
+        
+    # Approve all pending sales prices
+    pending_sales = Product.objects.filter(suggested_sales_price__isnull=False)
+    for p in pending_sales:
+        p.sales_price = p.suggested_sales_price
+        p.suggested_sales_price = None
+        p.save()
+        
+    from django.shortcuts import redirect
+    from django.contrib import messages
+    messages.success(request, "All pending pricing updates have been approved and synchronized.")
+    return redirect('product_list')
