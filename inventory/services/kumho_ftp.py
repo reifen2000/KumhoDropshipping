@@ -180,10 +180,7 @@ class KumhoFTP:
             
             df['stock'] = final_stock.astype(int)
             
-            # Clean EAN: Strip whitespace
-            df['ean'] = df['ean'].astype(str).str.strip()
-            
-            return df[['stock', 'ean']], filename, timestamp
+            return df[['stock', 'sku']], filename, timestamp
             
         except Exception as e:
             print(f"FTP Download/Parse Failed: {e}")
