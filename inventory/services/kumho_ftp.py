@@ -126,10 +126,12 @@ class KumhoFTP:
                 bio, 
                 sep=';',
                 header=None,
-                usecols=[4, 5],
-                names=['stock_raw', 'ean'],
-                dtype={'stock_raw': str, 'ean': str}
+                usecols=[0, 4],
+                names=['sku', 'stock_raw'],
+                dtype={'sku': str, 'stock_raw': str}
             )
+            
+            df['sku'] = df['sku'].str.strip()
             
             # Clean Stock: "49.000 " -> 49
             # 1. Replace ',' with '.' (just in case)

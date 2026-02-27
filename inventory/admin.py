@@ -473,7 +473,9 @@ class ProductAdmin(admin.ModelAdmin):
                         debug_info = f"Columns found: {list(df.columns)}. First row: {df.iloc[0].to_dict() if not df.empty else 'Empty'}"
                         self.message_user(request, f"Import Successful but 0 items processed. (Skipped bad lines). Debug info: {debug_info}", level=messages.WARNING)
                     else:
-                        self.message_user(request, f"Import Successful: Processed {updated_count} items. (Skipped bad lines)")
+                        from inventory.tasks import sync_kumho_stock
+                        sync_kumho_stock.delay()
+                        self.message_user(request, f"Import Successful: Processed {updated_count} items. Live FTP Stock Sync triggered in background.")
                     return redirect("..")
                 except Exception as e:
                     self.message_user(request, f"Error importing CSV: {str(e)}", level=messages.ERROR)
