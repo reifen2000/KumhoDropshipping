@@ -283,14 +283,24 @@ def approve_price(request, sku, price_type):
         product.save()
         ProductPriceHistory.objects.create(
             product=product,
+            user=request.user,
+            price_type='net_cost',
             old_kb_price=old_price,
             new_kb_price=product.net_cost
         )
         return HttpResponse(f'<span class="fw-bold text-dark">{product.net_cost} €</span>')
     elif price_type == 'sales_price' and product.suggested_sales_price:
+        old_price = product.sales_price
         product.sales_price = product.suggested_sales_price
         product.suggested_sales_price = None
         product.save()
+        ProductPriceHistory.objects.create(
+            product=product,
+            user=request.user,
+            price_type='sales_price',
+            old_kb_price=old_price,
+            new_kb_price=product.sales_price
+        )
         return HttpResponse(f'<span class="fw-bold text-dark">{product.sales_price} €</span>')
     return HttpResponse('')
 
@@ -303,6 +313,7 @@ def reject_price(request, sku, price_type):
     if price_type == 'net_cost' and product.suggested_net_cost:
         PriceRejectionLog.objects.create(
             product=product,
+            user=request.user,
             price_type='net_cost',
             rejected_price=product.suggested_net_cost
         )
@@ -313,6 +324,7 @@ def reject_price(request, sku, price_type):
     elif price_type == 'sales_price' and product.suggested_sales_price:
         PriceRejectionLog.objects.create(
             product=product,
+            user=request.user,
             price_type='sales_price',
             rejected_price=product.suggested_sales_price
         )
@@ -335,6 +347,8 @@ def bulk_approve_prices(request):
         p.save()
         ProductPriceHistory.objects.create(
             product=p,
+            user=request.user,
+            price_type='net_cost',
             old_kb_price=old_price,
             new_kb_price=p.net_cost
         )
@@ -342,11 +356,49 @@ def bulk_approve_prices(request):
     # Approve all pending sales prices
     pending_sales = Product.objects.filter(suggested_sales_price__isnull=False)
     for p in pending_sales:
+        old_price = p.sales_price
         p.sales_price = p.suggested_sales_price
         p.suggested_sales_price = None
         p.save()
+        ProductPriceHistory.objects.create(
+            product=p,
+            user=request.user,
+            price_type='sales_price',
+            old_kb_price=old_price,
+            new_kb_price=p.sales_price
+        )
         
     from django.shortcuts import redirect
     from django.contrib import messages
     messages.success(request, "All pending pricing updates have been approved and synchronized.")
     return redirect('product_list')
+
+@login_required
+def price_history_dashboard(request):
+    from .models import ProductPriceHistory, PriceRejectionLog
+    approvals = ProductPriceHistory.objects.all().order_by('-changed_at')
+    rejections = PriceRejectionLog.objects.all().order_by('-created_at')
+    
+    return render(request, 'inventory/price_history.html', {
+        'approvals': approvals,
+        'rejections': rejections
+    })
+
+@login_required
+@require_POST
+def revert_price_action(request, history_id):
+    from .models import ProductPriceHistory
+    
+    history = get_object_or_404(ProductPriceHistory, id=history_id)
+    if not history.is_reverted:
+        product = history.product
+        if history.price_type == 'net_cost':
+            product.net_cost = history.old_kb_price
+        elif history.price_type == 'sales_price':
+            product.sales_price = history.old_kb_price
+        product.save()
+        
+        history.is_reverted = True
+        history.save()
+        
+    return HttpResponse('<span class="badge bg-secondary rounded-pill px-3 py-2"><i class="fas fa-undo me-1"></i> Reverted</span>')

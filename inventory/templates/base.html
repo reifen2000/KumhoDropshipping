@@ -141,6 +141,9 @@
                 <li class="{% if request.resolver_match.url_name == 'ftp_stock_list' %}active{% endif %}">
                     <a href="{% url 'ftp_stock_list' %}"><i class="fas fa-satellite-dish fa-fw me-2"></i> Live FTP Data</a>
                 </li>
+                <li class="{% if request.resolver_match.url_name == 'price_history_dashboard' %}active{% endif %}">
+                    <a href="{% url 'price_history_dashboard' %}"><i class="fas fa-history fa-fw me-2"></i> Price History</a>
+                </li>
                 
                 <p class="text-uppercase fw-bold text-muted small ms-3 mb-1 mt-4">System Management</p>
                 <li class="{% if request.resolver_match.url_name == 'user_list' or request.resolver_match.url_name == 'user_create' or request.resolver_match.url_name == 'user_update' %}active{% endif %}">

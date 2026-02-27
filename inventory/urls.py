@@ -11,4 +11,6 @@ urlpatterns = [
     path('products/approve-prices/', views.bulk_approve_prices, name='bulk_approve_prices'),
     path('products/<str:sku>/approve/<str:price_type>/', views.approve_price, name='approve_price'),
     path('products/<str:sku>/reject/<str:price_type>/', views.reject_price, name='reject_price'),
+    path('history/', views.price_history_dashboard, name='price_history_dashboard'),
+    path('history/revert/<int:history_id>/', views.revert_price_action, name='revert_price_action'),
 ]
