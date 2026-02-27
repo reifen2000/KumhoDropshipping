@@ -1,7 +1,9 @@
 from django.shortcuts import render
 from .models import Product, Order
 from django.db.models import Sum
+from django.contrib.auth.decorators import login_required
 
+@login_required
 def home(request):
     """
     Dashboard Home View
@@ -27,6 +29,7 @@ def home(request):
     }
     return render(request, 'inventory/home.html', context)
 
+@login_required
 def product_list(request):
     from django.core.paginator import Paginator
     from django.db.models import Q
@@ -166,16 +169,19 @@ def product_list(request):
     }
     return render(request, 'inventory/product_list_final_v3.html', context)
 
+@login_required
 def order_list(request):
     from .models import Order
     orders = Order.objects.all().order_by('-created_at')
     return render(request, 'inventory/order_list.html', {'orders': orders})
 
+@login_required
 def shipment_list(request):
     from .models import Shipment
     shipments = Shipment.objects.all().order_by('-shipped_at')
     return render(request, 'inventory/shipment_list.html', {'shipments': shipments})
 
+@login_required
 def ftp_stock_list(request):
     from .services.kumho_ftp import KumhoFTP
     import datetime
@@ -239,6 +245,7 @@ def ftp_stock_list(request):
 
 from django.shortcuts import get_object_or_404
 
+@login_required
 def product_detail(request, sku):
     product = get_object_or_404(Product, sku=sku)
     return render(request, 'inventory/product_detail.html', {'product': product})

@@ -21,7 +21,7 @@ class SupplierRequiredMixin(UserPassesTestMixin):
     
     def handle_no_permission(self):
         if not self.request.user.is_authenticated:
-            return redirect('admin:login')
+            return redirect('login')
         from django.http import HttpResponseForbidden
         return HttpResponseForbidden("You do not have permission to access the supplier portal.")
 

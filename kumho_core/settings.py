@@ -89,6 +89,10 @@ if os.environ.get('DB_NAME'):
 
 
 # Password validation
+LOGIN_URL = '/login/'
+LOGIN_REDIRECT_URL = '/'
+LOGOUT_REDIRECT_URL = '/'
+
 AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
@@ -156,7 +160,9 @@ JAZZMIN_SETTINGS = {
     "search_model": "inventory.Product",
     "topmenu_links": [
         {"name": "Home",  "url": "admin:index", "permissions": ["auth.view_user"]},
-        {"name": "Return to Website",  "url": "/", "new_window": False},
+    ],
+    "usermenu_links": [
+        {"name": "Return to Website", "url": "/", "new_window": False, "icon": "fas fa-home"},
     ],
     "show_ui_builder": True,
     "custom_css": "css/admin_custom.css",
