@@ -1,35 +1,103 @@
-{% extends 'inventory/base.html' %}
+{% extends 'base.html' %}
 
-{% block title %}Dashboard - Kumho Sync{% endblock %}
+{% block title %}Dashboard - Kumho Dropshipping{% endblock %}
 
 {% block content %}
-<div class="grid-container">
-    <div class="card">
-        <h3>Total Tires (Quantity)</h3>
-        <div class="value" style="color: #4caf50;">{{ total_stock }}</div>
-    </div>
-
-    <div class="card">
-        <h3>Active Products (In Stock)</h3>
-        <div class="value">{{ total_products }}</div>
-    </div>
-
-    <div class="card">
-        <h3>Low Stock Items (< 10)</h3>
-                <div class="value accent">{{ low_stock_products }}</div>
-    </div>
-
-    <div class="card">
-        <h3>Pending Orders</h3>
-        <div class="value">{{ pending_orders }}</div>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="mb-0 text-dark fw-bold">Executive Dashboard</h3>
+    <div>
+        <a href="/secret-maintenance-panel/inventory/product/import-pricat/" class="btn btn-primary shadow-sm me-2">
+            <i class="fas fa-file-csv me-1"></i> Upload Pricat
+        </a>
+        <a href="{% url 'order_list' %}" class="btn btn-outline-secondary shadow-sm bg-white">
+            <i class="fas fa-boxes me-1"></i> Manage Orders
+        </a>
     </div>
 </div>
 
-<div style="margin-top: 3rem;">
-    <h2>Quick Actions</h2>
-    <div style="display: flex; gap: 1rem; margin-top: 1rem;">
-        <a href="/admin/inventory/product/import-pricat/" class="btn">Upload Pricat (CSV)</a>
-        <a href="/admin/inventory/order/" class="btn" style="background-color: #333;">Manage Orders</a>
+<div class="row g-4 mb-5">
+    <!-- Active Products -->
+    <div class="col-xl-3 col-md-6">
+        <div class="card shadow-sm border-0 h-100 py-2" style="border-left: 4px solid #0d6efd !important;">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs fw-bold text-primary text-uppercase mb-1">Active Products (SKUs)</div>
+                        <div class="h3 mb-0 fw-bold text-dark">{{ total_products }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-box fa-2x text-muted opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Stock -->
+    <div class="col-xl-3 col-md-6">
+        <div class="card shadow-sm border-0 h-100 py-2" style="border-left: 4px solid #198754 !important;">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs fw-bold text-success text-uppercase mb-1">Total Tires (Quantity)</div>
+                        <div class="h3 mb-0 fw-bold text-dark">{{ total_stock }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-cubes fa-2x text-muted opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Low Stock -->
+    <div class="col-xl-3 col-md-6">
+        <div class="card shadow-sm border-0 h-100 py-2" style="border-left: 4px solid #ffc107 !important;">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs fw-bold text-warning text-uppercase mb-1">Low Stock Items (< 10)</div>
+                        <div class="h3 mb-0 fw-bold text-dark">{{ low_stock_products }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-exclamation-triangle fa-2x text-muted opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Orders -->
+    <div class="col-xl-3 col-md-6">
+        <div class="card shadow-sm border-0 h-100 py-2" style="border-left: 4px solid #dc3545 !important;">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs fw-bold text-danger text-uppercase mb-1">Pending Orders</div>
+                        <div class="h3 mb-0 fw-bold text-dark">{{ pending_orders }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-clock fa-2x text-muted opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 fw-bold text-dark"><i class="fas fa-search me-2 text-primary"></i>Quick Product Search</h6>
+            </div>
+            <div class="card-body">
+                <form action="{% url 'product_list' %}" method="get" class="d-flex w-100">
+                    <input type="text" name="q" class="form-control form-control-lg me-2 bg-light border-0" placeholder="Search by SKU, EAN, Matchcode (e.g. S2254517)...">
+                    <button class="btn btn-primary btn-lg px-4 shadow-sm" type="submit"><i class="fas fa-search"></i> Search</button>
+                </form>
+            </div>
+        </div>
     </div>
 </div>
 {% endblock %}

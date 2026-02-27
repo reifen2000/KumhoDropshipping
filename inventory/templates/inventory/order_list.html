@@ -1,46 +1,64 @@
-{% extends 'inventory/base.html' %}
+{% extends 'base.html' %}
 
-{% block title %}Orders - Kumho Sync{% endblock %}
-{% block header %}Orders{% endblock %}
+{% block title %}Orders - Kumho Dropshipping{% endblock %}
 
 {% block content %}
-<div class="card" style="padding: 0; overflow: hidden;">
-    <table style="width: 100%; border-collapse: collapse; text-align: left;">
-        <thead style="background-color: #2c2c2c; color: #b0b0b0;">
-            <tr>
-                <th style="padding: 1rem;">Order ID</th>
-                <th style="padding: 1rem;">Customer</th>
-                <th style="padding: 1rem;">Status</th>
-                <th style="padding: 1rem;">Total</th>
-                <th style="padding: 1rem;">Date</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for order in orders %}
-            <tr style="border-bottom: 1px solid #333; transition: background 0.2s;">
-                <td style="padding: 1rem; font-family: monospace;">{{ order.order_id_tyre24 }}</td>
-                <td style="padding: 1rem;">{{ order.customer_name }}</td>
-                <td style="padding: 1rem;">
-                    <span style="
-                        padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.9rem;
-                        {% if order.status == 'NEW' %}background: #2196f3; color: white;
-                        {% elif order.status == 'PROCESSED' %}background: #4caf50; color: white;
-                        {% elif order.status == 'SHIPPED' %}background: #9c27b0; color: white;
-                        {% elif order.status == 'CANCELLED' %}background: #f44336; color: white;
-                        {% else %}background: #666; color: white;{% endif %}
-                    ">
-                        {{ order.status }}
-                    </span>
-                </td>
-                <td style="padding: 1rem;">€ {{ order.total_amount }}</td>
-                <td style="padding: 1rem;">{{ order.created_at|date:"d.m.Y H:i" }}</td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="5" style="padding: 2rem; text-align: center; color: #666;">No orders found.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="mb-0 text-dark fw-bold">Order Management</h3>
+</div>
+
+<div class="card shadow-sm border-0 mb-4 rounded-4 overflow-hidden">
+    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+        <h6 class="m-0 fw-bold text-muted"><i class="fas fa-shopping-bag me-2"></i> Recent Customer Orders</h6>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="bg-light text-muted small text-uppercase">
+                <tr>
+                    <th class="ps-4 py-3">Order ID</th>
+                    <th class="py-3">Customer Name</th>
+                    <th class="py-3 text-center">Status</th>
+                    <th class="py-3 text-end">Total Amount</th>
+                    <th class="py-3 text-end pe-4">Created Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr style="transition: all 0.2s;">
+                    <td class="ps-4">
+                        <span class="text-primary fw-bold font-monospace">{{ order.order_id_tyre24 }}</span>
+                    </td>
+                    <td class="fw-medium text-dark">{{ order.customer_name }}</td>
+                    <td class="text-center">
+                        {% if order.status == 'NEW' %}
+                        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill px-2 py-1"><i class="fas fa-star me-1 small"></i> NEW</span>
+                        {% elif order.status == 'PROCESSED' %}
+                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-2 py-1"><i class="fas fa-check font-small me-1"></i> PROCESSED</span>
+                        {% elif order.status == 'SHIPPED' %}
+                        <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 rounded-pill px-2 py-1 text-dark"><i class="fas fa-truck text-dark me-1 small"></i> SHIPPED</span>
+                        {% elif order.status == 'CANCELLED' %}
+                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 rounded-pill px-2 py-1"><i class="fas fa-times me-1 small"></i> CANCELLED</span>
+                        {% else %}
+                        <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 rounded-pill px-2 py-1">{{ order.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end fw-bold text-dark">
+                        € {{ order.total_amount }}
+                    </td>
+                    <td class="text-end pe-4 text-muted small">
+                        {{ order.created_at|date:"M d, Y H:i" }}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center py-5 text-muted">
+                        <i class="fas fa-clipboard-list fa-3x mb-3 opacity-25"></i>
+                        <p class="mb-0">No active orders exist in the database.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
 {% endblock %}

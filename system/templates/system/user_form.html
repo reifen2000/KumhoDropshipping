@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if object %}Edit User: {{ object.username }}{% else %}Create New User{% endif %} - Kumho Dropshipping{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <div>
+                <a href="{% url 'system:user_list' %}" class="btn btn-sm btn-light border shadow-sm text-muted fw-bold mb-2">
+                    <i class="fas fa-arrow-left me-1"></i> Back to Users
+                </a>
+                <h3 class="mb-0 text-dark fw-bold">
+                    {% if object %}Edit User: <span class="text-primary">{{ object.username }}</span>{% else %}Create New User{% endif %}
+                </h3>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+            <div class="card-header bg-white border-bottom py-3">
+                <h6 class="m-0 fw-bold text-muted"><i class="fas fa-user-shield me-2"></i> Account Details & Permissions</h6>
+            </div>
+            <div class="card-body p-4 bg-light">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger rounded-3 shadow-sm border-0">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <div class="row g-4 mb-4">
+                        <!-- Left Column: Basics -->
+                        <div class="col-md-6 border-end">
+                            <h6 class="text-uppercase text-muted fw-bold small mb-3">Basic Information</h6>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-medium text-dark ms-1">Username <span class="text-danger">*</span></label>
+                                {{ form.username }}
+                                {% if form.username.errors %}<div class="text-danger small mt-1 ms-1">{{ form.username.errors }}</div>{% endif %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-medium text-dark ms-1">Email Address</label>
+                                {{ form.email }}
+                                {% if form.email.errors %}<div class="text-danger small mt-1 ms-1">{{ form.email.errors }}</div>{% endif %}
+                            </div>
+
+                            <div class="row">
+                                <div class="col-6 mb-3">
+                                    <label class="form-label fw-medium text-dark ms-1">First Name</label>
+                                    {{ form.first_name }}
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <label class="form-label fw-medium text-dark ms-1">Last Name</label>
+                                    {{ form.last_name }}
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+                            <h6 class="text-uppercase text-muted fw-bold small mb-3">Authentication</h6>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-medium text-dark ms-1">Password</label>
+                                {{ form.password }}
+                                {% if form.password.help_text %}
+                                <div class="form-text mt-1 ms-1 text-muted small"><i class="fas fa-info-circle me-1"></i>{{ form.password.help_text }}</div>
+                                {% endif %}
+                                {% if form.password.errors %}<div class="text-danger small mt-1 ms-1">{{ form.password.errors }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Permissions & Groups -->
+                        <div class="col-md-6 ps-md-4">
+                            <h6 class="text-uppercase text-muted fw-bold small mb-3">Permissions & State</h6>
+                            
+                            <div class="bg-white p-3 rounded-3 border mb-4">
+                                <div class="form-check form-switch mb-3">
+                                    {{ form.is_active }}
+                                    <label class="form-check-label text-dark fw-medium" for="{{ form.is_active.id_for_label }}">Account Active</label>
+                                    <div class="text-muted small">Unselect this instead of deleting accounts.</div>
+                                </div>
+                                
+                                <div class="form-check form-switch mb-3">
+                                    {{ form.is_staff }}
+                                    <label class="form-check-label text-dark fw-medium" for="{{ form.is_staff.id_for_label }}">Staff Status</label>
+                                    <div class="text-muted small">Can access standard management tools.</div>
+                                </div>
+
+                                <div class="form-check form-switch">
+                                    {{ form.is_superuser }}
+                                    <label class="form-check-label text-danger fw-bold" for="{{ form.is_superuser.id_for_label }}">Superuser</label>
+                                    <div class="text-muted small">Has all permissions without explicitly assigning them.</div>
+                                </div>
+                            </div>
+
+                            <h6 class="text-uppercase text-muted fw-bold small mb-3">Group Assignments</h6>
+                            <div class="bg-white p-3 rounded-3 border">
+                                {% for checkbox in form.groups %}
+                                <div class="form-check mb-2">
+                                    {{ checkbox.tag }}
+                                    <label class="form-check-label" for="{{ checkbox.id_for_label }}">
+                                        {{ checkbox.choice_label }} 
+                                        {% if checkbox.choice_label == 'Suppliers' %}
+                                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1 rounded-pill ms-2" style="font-size: 0.7em;">Portal Access</span>
+                                        {% endif %}
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="border-top pt-4 text-end mt-2">
+                        <a href="{% url 'system:user_list' %}" class="btn btn-outline-secondary me-2 px-4 rounded-3">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-5 rounded-3 fw-bold shadow-sm">
+                            <i class="fas fa-save me-1"></i> {% if object %}Save Changes{% else %}Create User{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

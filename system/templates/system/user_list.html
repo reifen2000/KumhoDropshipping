@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}User Management - Kumho Dropshipping{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="mb-0 text-dark fw-bold">User Management</h3>
+    <a href="{% url 'system:user_create' %}" class="btn btn-primary shadow-sm">
+        <i class="fas fa-user-plus me-1"></i> Add New User
+    </a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light text-muted small text-uppercase">
+                    <tr>
+                        <th class="ps-4">Username</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Role / Groups</th>
+                        <th>Joined</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center">
+                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm" style="width: 40px; height: 40px; font-weight: 600;">
+                                    {{ u.username|slice:":1"|upper }}
+                                </div>
+                                <div>
+                                    <h6 class="mb-0 fw-bold">{{ u.username }}</h6>
+                                    <small class="text-muted">{{ u.get_full_name|default:"-" }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ u.email|default:"<span class='text-muted fst-italic'>No email</span>"|safe }}</td>
+                        <td>
+                            {% if u.is_active %}
+                                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1 rounded-pill">Active</span>
+                            {% else %}
+                                <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-2 py-1 rounded-pill">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if u.is_superuser %}
+                                <span class="badge bg-primary rounded-pill"><i class="fas fa-crown me-1 text-warning"></i> Admin</span>
+                            {% elif u.is_staff %}
+                                <span class="badge bg-info text-dark rounded-pill">Staff</span>
+                            {% else %}
+                                {% for g in u.groups.all %}
+                                    <span class="badge bg-secondary rounded-pill">{{ g.name }}</span>
+                                {% empty %}
+                                    <span class="text-muted small">No Group</span>
+                                {% endfor %}
+                            {% endif %}
+                        </td>
+                        <td class="text-muted small">{{ u.date_joined|date:"M d, Y" }}</td>
+                        <td class="text-end pe-4">
+                            <a href="{% url 'system:user_update' u.pk %}" class="btn btn-sm btn-outline-primary transition-all rounded-3">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">No users found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

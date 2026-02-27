@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     'inventory',  # Our custom app
     'portal',
     'pricing',
+    'system',
 ]
 
 MIDDLEWARE = [
