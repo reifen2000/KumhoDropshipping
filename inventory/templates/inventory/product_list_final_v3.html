@@ -86,8 +86,9 @@
                     <th class="py-3">Dimensions</th>
                     <th class="py-3">Model</th>
                     <th class="py-3 text-center">Season</th>
-                    <th class="py-3 text-center">Stock</th>
-                    <th class="py-3 text-end pe-4">Price (Net)</th>
+                    <th class="py-3 text-end">Net Cost</th>
+                    <th class="py-3 text-end">Sales Price</th>
+                    <th class="py-3 text-end pe-4">Details</th>
                 </tr>
             </thead>
             <tbody>
@@ -116,10 +117,64 @@
                         <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 rounded-pill px-2 py-1">0</span>
                         {% endif %}
                     </td>
-                    <td class="text-end pe-4 fw-bold text-dark">
-                        € {{ product.price_net }}
+                    <td class="text-end fw-bold text-dark">
+                        € {{ product.net_cost }}
+                    </td>
+                    <td class="text-end fw-bold text-primary">
+                        € {{ product.sales_price }}
+                    </td>
+                    <td class="text-end pe-4">
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill shadow-sm" data-bs-toggle="modal" data-bs-toggle="modal" data-bs-target="#historyModal{{ product.id }}">
+                            <i class="fas fa-chart-line"></i>
+                        </button>
                     </td>
                 </tr>
+
+                <!-- History Modal -->
+                <div class="modal fade" id="historyModal{{ product.id }}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content border-0 shadow-lg rounded-4">
+                            <div class="modal-header bg-light border-0 py-3">
+                                <h5 class="modal-title fw-bold text-dark"><i class="fas fa-history text-primary me-2"></i> Price History & Details</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body p-4">
+                                <h6 class="fw-bold mb-3 text-muted border-bottom pb-2">3-Layer Pricing Overview</h6>
+                                <div class="row g-3 mb-4">
+                                    <div class="col-4 text-center">
+                                        <div class="small text-muted text-uppercase fw-bold mb-1">KB List Price</div>
+                                        <div class="fw-bold text-secondary">€ {{ product.kb_price }}</div>
+                                    </div>
+                                    <div class="col-4 text-center border-start">
+                                        <div class="small text-muted text-uppercase fw-bold mb-1">Net Cost</div>
+                                        <div class="fw-bold text-dark">€ {{ product.net_cost }}</div>
+                                    </div>
+                                    <div class="col-4 text-center border-start">
+                                        <div class="small text-primary text-uppercase fw-bold mb-1">Sales Price</div>
+                                        <div class="fw-bold text-primary">€ {{ product.sales_price }}</div>
+                                    </div>
+                                </div>
+                                
+                                <h6 class="fw-bold mb-3 text-muted border-bottom pb-2">Recent KB Price Changes</h6>
+                                <div class="timeline ps-2 border-start border-2 border-primary border-opacity-25 ms-1">
+                                    {% for history in product.price_history.all|slice:":5" %}
+                                    <div class="position-relative mb-3 ps-3">
+                                        <div class="position-absolute bg-primary rounded-circle" style="width: 10px; height: 10px; left: -6px; top: 4px;"></div>
+                                        <div class="small text-muted mb-1">{{ history.changed_at|date:"M d, Y H:i" }}</div>
+                                        <div class="fw-bold text-dark">
+                                            <span class="text-secondary text-decoration-line-through me-2">€ {{ history.old_kb_price }}</span>
+                                            <i class="fas fa-arrow-right text-muted small mx-1"></i>
+                                            <span class="text-success">€ {{ history.new_kb_price }}</span>
+                                        </div>
+                                    </div>
+                                    {% empty %}
+                                    <div class="text-muted small fst-italic ps-3">No historical price changes recorded yet.</div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 {% empty %}
                 <tr>
                     <td colspan="8" class="text-center py-5 text-muted">

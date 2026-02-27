@@ -18,9 +18,9 @@ class Product(models.Model):
     
     # Inventory Data
     stock_quantity = models.IntegerField(default=0)
-    price_net = models.DecimalField(max_digits=10, decimal_places=2) # Base Price / KB Price?
-    kb_price = models.DecimalField(max_digits=10, decimal_places=2, default=0.00, help_text="Kumho Basic Price (Cost)")
-    sales_price = models.DecimalField(max_digits=10, decimal_places=2, default=0.00, help_text="Calculated Sales Price (Margin added)")
+    kb_price = models.DecimalField(max_digits=10, decimal_places=2, default=0.00, help_text="Raw Kumho PRICAT List Price")
+    net_cost = models.DecimalField(max_digits=10, decimal_places=2, default=0.00, help_text="Purchase Price (KB Price - Discounts)")
+    sales_price = models.DecimalField(max_digits=10, decimal_places=2, default=0.00, help_text="Selling Price synced to Odoo/Tyre24")
     currency = models.CharField(max_length=3, default='EUR')
     
     # Integration
@@ -155,3 +155,15 @@ class SyncLog(models.Model):
 
     def __str__(self):
         return f"{self.created_at.strftime('%Y-%m-%d %H:%M')} - {self.status} ({self.filename})"
+
+class ProductPriceHistory(models.Model):
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='price_history')
+    old_kb_price = models.DecimalField(max_digits=10, decimal_places=2)
+    new_kb_price = models.DecimalField(max_digits=10, decimal_places=2)
+    changed_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        ordering = ['-changed_at']
+        
+    def __str__(self):
+        return f"{self.product.sku}: {self.old_kb_price} -> {self.new_kb_price}"

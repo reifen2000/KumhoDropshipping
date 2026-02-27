@@ -64,20 +64,20 @@ def sync_kumho_stock():
                 'diameter': product.diameter
             }
             from decimal import Decimal
-            new_ek = calculate_ek(product_data, product.price_net)
+            new_ek = calculate_ek(product_data, product.net_cost)
             new_sales_price = new_ek * Decimal('1.20') if new_ek else Decimal('0.00')
 
             if product.stock_quantity != new_stock or product.kb_price != new_ek or product.sales_price != new_sales_price:
                 product.stock_quantity = new_stock
                 product.kb_price = new_ek
                 product.sales_price = new_sales_price
-                product.price_net = product.sales_price
+                product.net_cost = product.sales_price
                 
                 updates.append(product)
                 odoo_sync_candidates.append(product)
     
         if updates:
-            Product.objects.bulk_update(updates, fields=['stock_quantity', 'kb_price', 'sales_price', 'price_net'])
+            Product.objects.bulk_update(updates, fields=['stock_quantity', 'kb_price', 'sales_price', 'net_cost'])
         
         # 3. Odoo Sync (Push updates)
         odoo = OdooSync()

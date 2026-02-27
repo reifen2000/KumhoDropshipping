@@ -1,10 +1,15 @@
 from django.shortcuts import render, redirect
-from django.views.generic import ListView, CreateView, UpdateView, DeleteView
+from django.views.generic import ListView, CreateView, UpdateView, DeleteView, View
 from django.urls import reverse_lazy
 from django.contrib.auth.mixins import UserPassesTestMixin
 from django.contrib import messages
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.utils.decorators import method_decorator
+import json
 from .models import DiscountRule
 from .forms import DiscountRuleForm
+from .agent import parse_pricing_command_llm, create_rule_from_intent
 
 class StaffRequiredMixin(UserPassesTestMixin):
     def test_func(self):
@@ -13,6 +18,37 @@ class StaffRequiredMixin(UserPassesTestMixin):
         
     def handle_no_permission(self):
         return redirect('home')
+
+@method_decorator(csrf_exempt, name='dispatch')
+class AgentChatView(StaffRequiredMixin, View):
+    def post(self, request, *args, **kwargs):
+        try:
+            data = json.loads(request.body)
+            user_msg = data.get('message', '')
+            if not user_msg:
+                return JsonResponse({'status': 'error', 'message': 'No message provided'}, status=400)
+                
+            intent = parse_pricing_command_llm(user_msg)
+            if intent:
+                rule = create_rule_from_intent(intent)
+                op_sign = "-" if rule.operation_direction == "DISCOUNT" else "+"
+                amt_str = f"{rule.discount_percentage}%" if rule.operation_type == "PERCENTAGE" else f"{rule.discount_percentage}€"
+                sz_str = f"{rule.diameter_min}\"" if rule.diameter_min else "All Sizes"
+                season_str = rule.season if rule.season else "All Seasons"
+                
+                msg = f"Drafted Rule: {op_sign}{amt_str} for {rule.brand} | {season_str} | {sz_str}. Please review and activate."
+                
+                return JsonResponse({
+                    'status': 'success', 
+                    'message': msg,
+                    'rule_id': rule.id
+                })
+            else:
+                return JsonResponse({'status': 'error', 'message': "I couldn't understand the pricing instruction. Please be more specific."}, status=400)
+        except Exception as e:
+            import traceback
+            traceback.print_exc()
+            return JsonResponse({'status': 'error', 'message': str(e)}, status=500)
 
 class DiscountRuleListView(StaffRequiredMixin, ListView):
     model = DiscountRule

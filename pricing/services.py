@@ -27,33 +27,38 @@ def calculate_ek(product_data, list_price):
     except (ValueError, TypeError):
         diameter = 0
 
-    # Find rules that match the brand.
-    # We will do filtering in Python or DB. Let's do DB.
-    # The rule matches if:
-    # 1. brand exactly matches (case-insensitive) OR is empty (meaning all brands)
-    # 2. season exactly matches OR is empty
-    # 3. diameter is between diameter_min and diameter_max OR they are null
-
     from django.db.models import Q
 
     query = Q(brand__iexact=brand) | Q(brand='')
-    
     season_query = Q(season__iexact=season) | Q(season='') | Q(season__isnull=True)
-    
-    # If a rule has min/max, the product diameter must fall within it
     dia_query = (
         Q(diameter_min__isnull=True, diameter_max__isnull=True) |
         Q(diameter_min__lte=diameter, diameter_max__gte=diameter)
     )
 
     matching_rules = DiscountRule.objects.filter(query & season_query & dia_query).order_by('-priority')
-    
     best_rule = matching_rules.first()
 
     if best_rule:
-        discount = best_rule.discount_percentage / Decimal('100.0')
-        ek_price = list_price * (Decimal('1.0') - discount)
-        logger.debug(f"Applied rule {best_rule} to get EK {ek_price} from {list_price}")
+        ek_price = list_price
+        
+        if best_rule.operation_type == 'PERCENTAGE':
+            modifier = best_rule.discount_percentage / Decimal('100.0')
+            if best_rule.operation_direction == 'DISCOUNT':
+                ek_price = list_price * (Decimal('1.0') - modifier)
+            else: # MARKUP
+                ek_price = list_price * (Decimal('1.0') + modifier)
+        else: # FIXED_AMOUNT
+            if best_rule.operation_direction == 'DISCOUNT':
+                ek_price = list_price - best_rule.discount_percentage
+            else: # MARKUP
+                ek_price = list_price + best_rule.discount_percentage
+                
+        # Ensure price never drops below 0
+        if ek_price < Decimal('0.00'):
+            ek_price = Decimal('0.00')
+
+        logger.debug(f"Applied rule {best_rule} to get Net Cost {ek_price} from KB Price {list_price}")
         return ek_price.quantize(Decimal('0.01'))
     
     # Defaults to list price if no rule matches

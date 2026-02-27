@@ -92,7 +92,7 @@ class MarkeFilter(admin.SimpleListFilter):
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
     # Simplified List View
-    list_display = ('get_artikel', 'ean', 'get_marke', 'get_dimensionen', 'get_modell', 'get_saison', 'get_stock_display', 'price_net')
+    list_display = ('get_artikel', 'ean', 'get_marke', 'get_dimensionen', 'get_modell', 'get_saison', 'get_stock_display', 'net_cost')
     
     # Refined limits/filters as requested
     list_filter = (SaisonFilter, MarkeFilter, 'stock_quantity')
@@ -443,7 +443,7 @@ class ProductAdmin(admin.ModelAdmin):
                                 sku=sku,
                                 defaults={
                                     'stock_quantity': stock_val,
-                                    'price_net': price_val,
+                                    'net_cost': price_val,
                                     'name': description,
                                     'ean': row.get('ean'),
                                     
