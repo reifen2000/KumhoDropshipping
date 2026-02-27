@@ -57,27 +57,14 @@ def sync_kumho_stock():
         for product in products:
             new_stock = stock_map[product.ean]
             
-            # Check if changed to avoid useless writes/syncs
-            product_data = {
-                'brand': product.specs.get('brand', 'Kumho') if product.specs else 'Kumho',
-                'season': product.get_season_display(),
-                'diameter': product.diameter
-            }
-            from decimal import Decimal
-            new_ek = calculate_ek(product_data, product.net_cost)
-            new_sales_price = new_ek * Decimal('1.20') if new_ek else Decimal('0.00')
-
-            if product.stock_quantity != new_stock or product.kb_price != new_ek or product.sales_price != new_sales_price:
+            # Check if stock changed to avoid useless writes/syncs
+            if product.stock_quantity != new_stock:
                 product.stock_quantity = new_stock
-                product.kb_price = new_ek
-                product.sales_price = new_sales_price
-                product.net_cost = product.sales_price
-                
                 updates.append(product)
                 odoo_sync_candidates.append(product)
     
         if updates:
-            Product.objects.bulk_update(updates, fields=['stock_quantity', 'kb_price', 'sales_price', 'net_cost'])
+            Product.objects.bulk_update(updates, fields=['stock_quantity'])
         
         # 3. Odoo Sync (Push updates)
         odoo = OdooSync()

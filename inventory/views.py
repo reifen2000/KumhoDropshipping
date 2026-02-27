@@ -71,11 +71,10 @@ def product_list(request):
 
         elif match_digits:
             width, ratio, diameter = match_digits.groups()
-            # Filter by specs only (any season)
+            # Filter by specs only OR exact SKU if 7 digits
             products = products.filter(
-                width=int(width),
-                ratio=int(ratio),
-                diameter=int(diameter)
+                Q(width=int(width), ratio=int(ratio), diameter=int(diameter)) |
+                Q(sku__icontains=query)
             )
             
         else:
@@ -194,7 +193,19 @@ def ftp_stock_list(request):
     try:
         ftp.connect()
         filename, timestamp_dt = ftp._get_latest_stock_file()
-        if timestamp_dt:
+        
+        # Determine actual file modification time remotely
+        ftp_mod_time = None
+        try:
+            mdtm = ftp.ftp.sendcmd(f"MDTM {filename}")
+            if mdtm.startswith('213 '):
+                ftp_mod_time = datetime.datetime.strptime(mdtm[4:].strip(), "%Y%m%d%H%M%S")
+        except:
+            pass
+            
+        if ftp_mod_time:
+            timestamp = ftp_mod_time.strftime("%Y-%m-%d %H:%M:%S")
+        elif timestamp_dt:
             timestamp = timestamp_dt.strftime("%Y-%m-%d %H:%M:%S")
         else:
             timestamp = "Unknown"
