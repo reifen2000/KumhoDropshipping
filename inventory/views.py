@@ -274,11 +274,18 @@ from django.views.decorators.http import require_POST
 @login_required
 @require_POST
 def approve_price(request, sku, price_type):
+    from .models import ProductPriceHistory
     product = get_object_or_404(Product, sku=sku)
     if price_type == 'net_cost' and product.suggested_net_cost:
+        old_price = product.net_cost
         product.net_cost = product.suggested_net_cost
         product.suggested_net_cost = None
         product.save()
+        ProductPriceHistory.objects.create(
+            product=product,
+            old_kb_price=old_price,
+            new_kb_price=product.net_cost
+        )
         return HttpResponse(f'<span class="fw-bold text-dark">{product.net_cost} €</span>')
     elif price_type == 'sales_price' and product.suggested_sales_price:
         product.sales_price = product.suggested_sales_price
@@ -318,12 +325,19 @@ def reject_price(request, sku, price_type):
 @login_required
 @require_POST
 def bulk_approve_prices(request):
+    from .models import ProductPriceHistory
     # Approve all pending net costs
     pending_net = Product.objects.filter(suggested_net_cost__isnull=False)
     for p in pending_net:
+        old_price = p.net_cost
         p.net_cost = p.suggested_net_cost
         p.suggested_net_cost = None
         p.save()
+        ProductPriceHistory.objects.create(
+            product=p,
+            old_kb_price=old_price,
+            new_kb_price=p.net_cost
+        )
         
     # Approve all pending sales prices
     pending_sales = Product.objects.filter(suggested_sales_price__isnull=False)
