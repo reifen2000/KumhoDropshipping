@@ -454,7 +454,7 @@ class ProductAdmin(admin.ModelAdmin):
                                     'kb_price': price_val,
                                     'net_cost': calculated_net_cost,
                                     'name': description,
-                                    'ean': row.get('ean'),
+                                    'ean': str(row.get('ean')).strip().replace('.0', '') if pd.notna(row.get('ean')) else None,
                                     
                                     # Tyre Specs (stored in model fields for easier querying if needed, but primarily reliance on specs now)
                                     'width': int(width) if width and str(width).isdigit() else None,

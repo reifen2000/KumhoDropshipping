@@ -126,12 +126,13 @@ class KumhoFTP:
                 bio, 
                 sep=';',
                 header=None,
-                usecols=[0, 4],
-                names=['sku', 'stock_raw'],
-                dtype={'sku': str, 'stock_raw': str}
+                usecols=[4, 5],
+                names=['stock_raw', 'ean'],
+                dtype={'stock_raw': str, 'ean': str}
             )
             
-            df['sku'] = df['sku'].str.strip()
+            # Clean EAN: Strip whitespace and remove '.0' float trailing from corrupt CSV engines
+            df['ean'] = df['ean'].astype(str).str.strip().str.replace(r'\.0$', '', regex=True)
             
             # Clean Stock: "49.000 " -> 49
             # 1. Replace ',' with '.' (just in case)
@@ -180,7 +181,7 @@ class KumhoFTP:
             
             df['stock'] = final_stock.astype(int)
             
-            return df[['stock', 'sku']], filename, timestamp
+            return df[['stock', 'ean']], filename, timestamp
             
         except Exception as e:
             print(f"FTP Download/Parse Failed: {e}")

@@ -45,17 +45,17 @@ def sync_kumho_stock():
 
     # Proceed with Update
     try:
-        # Map SKU -> Stock
-        stock_map = dict(zip(df['sku'], df['stock']))
+        # Map EAN -> Stock
+        stock_map = dict(zip(df['ean'], df['stock']))
         
-        # Filter products that exist in our DB and have a matching SKU
-        products = Product.objects.filter(sku__in=stock_map.keys())
+        # Filter products that exist in our DB and have a matching EAN
+        products = Product.objects.filter(ean__in=stock_map.keys())
         
         updates = []
         odoo_sync_candidates = []
         
         for product in products:
-            new_stock = stock_map[product.sku]
+            new_stock = stock_map[product.ean]
             
             # Check if stock changed to avoid useless writes/syncs
             if product.stock_quantity != new_stock:
