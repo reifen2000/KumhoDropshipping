@@ -156,6 +156,7 @@ JAZZMIN_SETTINGS = {
     "search_model": "inventory.Product",
     "topmenu_links": [
         {"name": "Home",  "url": "admin:index", "permissions": ["auth.view_user"]},
+        {"name": "Return to Website",  "url": "/", "new_window": False},
     ],
     "show_ui_builder": True,
     "custom_css": "css/admin_custom.css",
