@@ -474,7 +474,7 @@ class ProductAdmin(admin.ModelAdmin):
                         self.message_user(request, f"Import Successful but 0 items processed. (Skipped bad lines). Debug info: {debug_info}", level=messages.WARNING)
                     else:
                         from inventory.tasks import sync_kumho_stock
-                        sync_kumho_stock.delay()
+                        sync_kumho_stock.delay(force=True)
                         self.message_user(request, f"Import Successful: Processed {updated_count} items. Live FTP Stock Sync triggered in background.")
                     return redirect("..")
                 except Exception as e:

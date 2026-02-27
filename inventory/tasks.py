@@ -9,7 +9,7 @@ from django.utils import timezone
 from pricing.services import calculate_ek
 
 @shared_task
-def sync_kumho_stock():
+def sync_kumho_stock(force=False):
     """
     1. Download stock file from Kumho FTP.
     2. Check if file is new (via Timestamp).
@@ -28,7 +28,7 @@ def sync_kumho_stock():
         return "FTP File Empty"
         
     # 2. Check Timestamp (Smart Sync)
-    if timestamp:
+    if timestamp and not force:
         # Check last success for this file
         last_sync = SyncLog.objects.filter(filename=filename, status='SUCCESS').order_by('-remote_timestamp').first()
         

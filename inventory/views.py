@@ -243,10 +243,15 @@ def ftp_stock_list(request):
         stock_data = []
         filename = f"Error: {str(e)}"
 
+    from .models import SyncLog
+    last_sync = SyncLog.objects.filter(status='SUCCESS').order_by('-created_at').first()
+    fetch_time = last_sync.created_at.strftime("%Y-%m-%d %H:%M:%S") if last_sync else "Never"
+
     context = {
         'stock_data': stock_data,
         'filename': filename,
         'timestamp': timestamp,
+        'fetch_time': fetch_time,
         'ftp_host': ftp.host,
     }
     return render(request, 'inventory/ftp_stock_list.html', context)
