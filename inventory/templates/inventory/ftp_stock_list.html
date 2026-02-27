@@ -36,8 +36,7 @@
                     <th class="ps-4 py-3">EAN Number</th>
                     <th class="py-3">Article ID</th>
                     <th class="py-3">Matchcode</th>
-                    <th class="py-3 text-center">Qty</th>
-                    <th class="py-3 text-end pe-4">EK Price</th>
+                    <th class="py-3 text-center pe-4">Qty</th>
                 </tr>
             </thead>
             <tbody>
@@ -46,15 +45,12 @@
                     <td class="ps-4 text-primary fw-bold">{{ row.5 }}</td> <!-- EAN -->
                     <td class="text-muted">{{ row.0 }}</td> <!-- Article ID -->
                     <td class="text-dark fw-medium" title="{{ row.1 }}">{{ row.1|truncatechars:35 }}</td> <!-- Name -->
-                    <td class="text-center">
+                    <td class="text-center pe-4">
                         {% if row.4|default:"0" > '10' %}
                             <span class="text-success fw-bold">{{ row.4 }}</span>
                         {% else %}
                             <span class="text-warning fw-bold">{{ row.4 }}</span>
                         {% endif %}
-                    </td>
-                    <td class="text-end pe-4 text-muted small">
-                        N/A <!-- Kumho excludes Price data in this specific CSV format -->
                     </td>
                 </tr>
                 {% empty %}
