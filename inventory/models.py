@@ -23,6 +23,10 @@ class Product(models.Model):
     sales_price = models.DecimalField(max_digits=10, decimal_places=2, default=0.00, help_text="Selling Price synced to Odoo/Tyre24")
     currency = models.CharField(max_length=3, default='EUR')
     
+    # Ghost Pricing Caches
+    suggested_net_cost = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True, help_text="Pending Internal Rule Calculation")
+    suggested_sales_price = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True, help_text="Pending MarginOps Suggestion")
+    
     # Integration
     odoo_product_id = models.IntegerField(blank=True, null=True, help_text="ID in Odoo")
 
@@ -167,3 +171,12 @@ class ProductPriceHistory(models.Model):
         
     def __str__(self):
         return f"{self.product.sku}: {self.old_kb_price} -> {self.new_kb_price}"
+
+class PriceRejectionLog(models.Model):
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='rejections')
+    price_type = models.CharField(max_length=20, choices=[('net_cost', 'Net Cost'), ('sales_price', 'Sales Price')])
+    rejected_price = models.DecimalField(max_digits=10, decimal_places=2)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.product.sku} rejected {self.price_type} {self.rejected_price}"
