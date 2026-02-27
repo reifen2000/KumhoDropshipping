@@ -221,11 +221,12 @@ def ftp_stock_list(request):
             encoding='ISO-8859-1'
         )
         
-        # Clean the stock column (index 7) for safe > '10' comparison in HTML
-        if 7 in df_raw.columns:
-            df_raw[7] = df_raw[7].fillna("0").str.replace(',', '.').str.split('.').str[0]
+        # Clean the stock column (index 4) for safe string comparison in HTML
+        if 4 in df_raw.columns:
+            # Output "49" instead of "49.000 "
+            df_raw[4] = df_raw[4].fillna("0").str.replace(',', '.').str.split('.').str[0].str.strip()
             
-        stock_data = df_raw.head(50).fillna("").values.tolist()
+        stock_data = df_raw.fillna("").values.tolist()
         
     except Exception as e:
         stock_data = []
