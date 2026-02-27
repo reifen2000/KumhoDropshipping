@@ -1,5 +1,6 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
+from django.contrib.auth.models import User
 
 class Supplier(models.Model):
     name = models.CharField(max_length=100)
@@ -162,8 +163,11 @@ class SyncLog(models.Model):
 
 class ProductPriceHistory(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='price_history')
+    user = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name='price_approvals')
+    price_type = models.CharField(max_length=20, choices=[('net_cost', 'Net Cost'), ('sales_price', 'Sales Price')], default='net_cost')
     old_kb_price = models.DecimalField(max_digits=10, decimal_places=2)
     new_kb_price = models.DecimalField(max_digits=10, decimal_places=2)
+    is_reverted = models.BooleanField(default=False)
     changed_at = models.DateTimeField(auto_now_add=True)
     
     class Meta:
@@ -174,6 +178,7 @@ class ProductPriceHistory(models.Model):
 
 class PriceRejectionLog(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='rejections')
+    user = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name='price_rejections')
     price_type = models.CharField(max_length=20, choices=[('net_cost', 'Net Cost'), ('sales_price', 'Sales Price')])
     rejected_price = models.DecimalField(max_digits=10, decimal_places=2)
     created_at = models.DateTimeField(auto_now_add=True)
