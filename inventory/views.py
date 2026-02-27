@@ -233,6 +233,7 @@ def ftp_stock_list(request):
         'stock_data': stock_data,
         'filename': filename,
         'timestamp': timestamp,
+        'ftp_host': ftp.host,
     }
     return render(request, 'inventory/ftp_stock_list.html', context)
 

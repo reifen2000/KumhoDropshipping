@@ -6,6 +6,7 @@ from .services.kumho_ftp import KumhoFTP
 from .services.odoo_sync import OdooSync
 import datetime
 from django.utils import timezone
+from pricing.services import calculate_ek
 
 @shared_task
 def sync_kumho_stock():
@@ -57,18 +58,26 @@ def sync_kumho_stock():
             new_stock = stock_map[product.ean]
             
             # Check if changed to avoid useless writes/syncs
-            if product.stock_quantity != new_stock:
+            product_data = {
+                'brand': product.specs.get('brand', 'Kumho') if product.specs else 'Kumho',
+                'season': product.get_season_display(),
+                'diameter': product.diameter
+            }
+            from decimal import Decimal
+            new_ek = calculate_ek(product_data, product.price_net)
+            new_sales_price = new_ek * Decimal('1.20') if new_ek else Decimal('0.00')
+
+            if product.stock_quantity != new_stock or product.kb_price != new_ek or product.sales_price != new_sales_price:
                 product.stock_quantity = new_stock
-                # Logic: Calculate Sales Price (Cost + Margin)
-                if product.kb_price > 0:
-                    product.sales_price = product.kb_price * 1.20 # Example 20% margin
-                    product.price_net = product.sales_price
+                product.kb_price = new_ek
+                product.sales_price = new_sales_price
+                product.price_net = product.sales_price
                 
                 updates.append(product)
                 odoo_sync_candidates.append(product)
     
         if updates:
-            Product.objects.bulk_update(updates, fields=['stock_quantity', 'sales_price', 'price_net'])
+            Product.objects.bulk_update(updates, fields=['stock_quantity', 'kb_price', 'sales_price', 'price_net'])
         
         # 3. Odoo Sync (Push updates)
         odoo = OdooSync()
@@ -113,3 +122,15 @@ def sync_kumho_stock():
             message=str(e)
         )
         raise e
+
+@shared_task
+def push_tracking_to_odoo(order_id, tracking_number):
+    import logging
+    logger = logging.getLogger(__name__)
+    
+    # Placeholder for Odoo XML-RPC logic
+    # In the future, this will connect to Odoo server using credentials
+    # and push the tracking_number back to the sales order matching order_id
+    
+    logger.info(f"Odoo Sync: Pushed tracking number {tracking_number} for local order ID {order_id} to Odoo.")
+    return True

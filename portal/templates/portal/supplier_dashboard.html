@@ -1,0 +1,109 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Supplier Portal - Pending Orders{% endblock %}
+{% block header %}Supplier Portal{% endblock %}
+
+{% block content %}
+<style>
+    .portal-container {
+        background: #1e1e1e;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        padding: 2rem;
+    }
+    .order-table {
+        width: 100%;
+        border-collapse: collapse;
+        color: #e0e0e0;
+    }
+    .order-table th {
+        background: #151515;
+        padding: 1rem;
+        text-align: left;
+        color: #90caf9;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        border-bottom: 1px solid #333;
+    }
+    .order-table td {
+        padding: 1rem;
+        border-bottom: 1px solid #2a2a2a;
+        font-size: 0.95rem;
+    }
+    .order-table tr:hover {
+        background-color: #252525;
+    }
+    .btn-submit {
+        background-color: #4caf50;
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+    .btn-submit:hover {
+        background-color: #43a047;
+    }
+    .form-tracking {
+        display: flex;
+        gap: 0.5rem;
+    }
+    .form-tracking input {
+        background: #2a2a2a;
+        border: 1px solid #444;
+        color: white;
+        padding: 0.5rem;
+        border-radius: 4px;
+    }
+</style>
+
+<div class="portal-container">
+    <h2>Pending Shipments</h2>
+    <p style="color: #aaa; margin-bottom: 1.5rem;">Please provide tracking numbers for the following orders:</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div style="background-color: #388e3c; color: white; padding: 1rem; border-radius: 4px; margin-bottom: 1rem;">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <table class="order-table">
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Date</th>
+                <th>Customer</th>
+                <th>Shipping Address</th>
+                <th>Tracking & Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td><strong>{{ order.order_id_tyre24 }}</strong></td>
+                <td style="color: #888;">{{ order.created_at|date:"Y-m-d H:i" }}</td>
+                <td>{{ order.customer_name }}</td>
+                <td style="color: #bbb;">
+                    # To be fetched from order payload / relation
+                    <br>Not provided yet
+                </td>
+                <td>
+                    <form method="POST" action="{% url 'portal:dashboard' %}" class="form-tracking">
+                        {% csrf_token %}
+                        <input type="hidden" name="order_id" value="{{ order.id }}">
+                        <input type="text" name="tracking_number" placeholder="Enter Tracking #" required>
+                        <button type="submit" class="btn-submit">Mark Shipped</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="text-align: center; padding: 2rem;">No pending orders to ship.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
