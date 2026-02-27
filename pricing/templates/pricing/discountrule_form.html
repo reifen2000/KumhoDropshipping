@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}{% if object %}Edit Pricing Rule{% else %}Create Pricing Rule{% endif %} - Kumho Dropshipping{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <div>
+                <a href="{% url 'pricing:discount_rule_list' %}" class="btn btn-sm btn-light border shadow-sm text-muted fw-bold mb-2">
+                    <i class="fas fa-arrow-left me-1"></i> Back to Rules
+                </a>
+                <h3 class="mb-0 text-dark fw-bold">
+                    {% if object %}Edit Algorithm: <span class="text-primary">{{ object.brand }}</span>{% else %}Deploy New Pricing Algorithm{% endif %}
+                </h3>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+            <div class="card-header bg-white border-bottom py-3">
+                <h6 class="m-0 fw-bold text-muted"><i class="fas fa-calculator me-2"></i> Logic Matrix Parameters</h6>
+            </div>
+            <div class="card-body p-4 bg-light">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger rounded-3 shadow-sm border-0">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-6 border-end">
+                            <h6 class="text-uppercase text-muted fw-bold small mb-3">Target Matchers</h6>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-medium text-dark ms-1">Tire Manufacturer / Brand <span class="text-danger">*</span></label>
+                                {{ form.brand }}
+                                {% if form.brand.errors %}<div class="text-danger small mt-1 ms-1">{{ form.brand.errors }}</div>{% endif %}
+                                <div class="form-text ms-1 mt-1 small">The exact text mapping value (e.g. Kumho)</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-medium text-dark ms-1">Target Season (Optional)</label>
+                                <select name="season" class="form-select">
+                                    <option value="" {% if not object.season %}selected{% endif %}>Global Apply (All Seasons)</option>
+                                    <option value="Sommer" {% if object.season == 'Sommer' %}selected{% endif %}>Sommer</option>
+                                    <option value="Winter" {% if object.season == 'Winter' %}selected{% endif %}>Winter</option>
+                                    <option value="Ganzjahres" {% if object.season == 'Ganzjahres' %}selected{% endif %}>Ganzjahres</option>
+                                </select>
+                                {% if form.season.errors %}<div class="text-danger small mt-1 ms-1">{{ form.season.errors }}</div>{% endif %}
+                            </div>
+
+                            <div class="row">
+                                <div class="col-6 mb-3">
+                                    <label class="form-label fw-medium text-dark ms-1">Min Dia (")</label>
+                                    {{ form.diameter_min }}
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <label class="form-label fw-medium text-dark ms-1">Max Dia (")</label>
+                                    {{ form.diameter_max }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 ps-md-4">
+                            <h6 class="text-uppercase text-muted fw-bold small mb-3">Engine Outputs</h6>
+                            
+                            <div class="p-3 bg-white border border-primary border-opacity-25 rounded-3 mb-4 shadow-sm" style="background-color: #f8fbff !important;">
+                                <label class="form-label fw-bold text-primary mb-2"><i class="fas fa-percentage me-2"></i>Discount Modifier <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="fas fa-minus"></i></span>
+                                    <input type="number" step="0.01" name="discount_percentage" class="form-control border-start-0 fw-bold fs-5 text-success" value="{{ object.discount_percentage|default:'' }}" required>
+                                    <span class="input-group-text bg-white fw-bold">%</span>
+                                </div>
+                                {% if form.discount_percentage.errors %}<div class="text-danger small mt-1 ms-1">{{ form.discount_percentage.errors }}</div>{% endif %}
+                                <div class="form-text ms-1 mt-2 mb-0 small"><i class="fas fa-info-circle me-1"></i>E.g. entering 45.00 drops a 100€ FTP tyre to 55€.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-medium text-dark ms-1">System Override Priority <span class="text-danger">*</span></label>
+                                {{ form.priority }}
+                                {% if form.priority.errors %}<div class="text-danger small mt-1 ms-1">{{ form.priority.errors }}</div>{% endif %}
+                                <div class="form-text ms-1 mt-1 small">Higher values overwrite overlapping rules. (Default is 0).</div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="border-top pt-4 text-end mt-2">
+                        <a href="{% url 'pricing:discount_rule_list' %}" class="btn btn-outline-secondary me-2 px-4 rounded-3">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-5 rounded-3 fw-bold shadow-sm">
+                            <i class="fas fa-save me-1"></i> {% if object %}Save Algorithm{% else %}Activate Algorithm{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

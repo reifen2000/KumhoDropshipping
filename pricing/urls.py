@@ -1,0 +1,11 @@
+from django.urls import path
+from . import views
+
+app_name = 'pricing'
+
+urlpatterns = [
+    path('rules/', views.DiscountRuleListView.as_view(), name='discount_rule_list'),
+    path('rules/create/', views.DiscountRuleCreateView.as_view(), name='discount_rule_create'),
+    path('rules/<int:pk>/edit/', views.DiscountRuleUpdateView.as_view(), name='discount_rule_update'),
+    path('rules/<int:pk>/delete/', views.DiscountRuleDeleteView.as_view(), name='discount_rule_delete'),
+]

@@ -136,15 +136,12 @@
                     </ul>
                 </li>
                 <li>
-                    <a href="/secret-maintenance-panel/pricing/discountrule/"><i class="fas fa-tags fa-fw me-2"></i> Pricing Engine</a>
+                    <a href="{% url 'pricing:discount_rule_list' %}"><i class="fas fa-tags fa-fw me-2"></i> Pricing Engine</a>
                 </li>
                 
                 <p class="text-uppercase fw-bold text-muted small ms-3 mb-1 mt-4">System Management</p>
                 <li class="{% if request.resolver_match.url_name == 'user_list' or request.resolver_match.url_name == 'user_create' or request.resolver_match.url_name == 'user_update' %}active{% endif %}">
                     <a href="{% url 'system:user_list' %}"><i class="fas fa-users-cog fa-fw me-2"></i> Users & Groups</a>
-                </li>
-                <li>
-                    <a href="/secret-maintenance-panel/"><i class="fas fa-cogs fa-fw me-2"></i> Advanced Django Admin</a>
                 </li>
                 {% else %}
                 <li class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">

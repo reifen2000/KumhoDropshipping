@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Pricing Engine - Kumho Dropshipping{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="mb-1 text-dark fw-bold">Pricing Algorithms Engine</h3>
+        <p class="text-muted small mb-0">Control automated margin discounts applied to incoming FTP products.</p>
+    </div>
+    <a href="{% url 'pricing:discount_rule_create' %}" class="btn btn-primary shadow-sm">
+        <i class="fas fa-plus me-1"></i> New Pricing Rule
+    </a>
+</div>
+
+<div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+    <div class="card-header bg-white py-3 border-bottom">
+        <h6 class="m-0 fw-bold text-muted"><i class="fas fa-tags me-2"></i> Active Discount Matrix</h6>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="bg-light text-muted small text-uppercase">
+                <tr>
+                    <th class="ps-4">Target Brand</th>
+                    <th>Season Filter</th>
+                    <th>Tyre Size Range</th>
+                    <th class="text-center">Discount Execution</th>
+                    <th class="text-center">System Priority</th>
+                    <th class="text-end pe-4">Manage</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rule in rules %}
+                <tr>
+                    <td class="ps-4">
+                        <span class="fw-bold text-dark"><i class="fas fa-bullseye text-primary me-2 flex-shrink-0"></i>{{ rule.brand }}</span>
+                    </td>
+                    <td>
+                        {% if rule.season == 'Sommer' %}<span class="badge bg-warning text-dark"><i class="fas fa-sun me-1"></i> Sommer</span>
+                        {% elif rule.season == 'Winter' %}<span class="badge bg-info text-dark"><i class="fas fa-snowflake me-1"></i> Winter</span>
+                        {% elif rule.season == 'Ganzjahres' %}<span class="badge bg-secondary"><i class="fas fa-cloud-sun me-1"></i> Ganzjahres</span>
+                        {% else %}<span class="text-muted fst-italic">All Seasons</span>{% endif %}
+                    </td>
+                    <td>
+                        {% if rule.diameter_min and rule.diameter_max %}
+                            <span class="fw-medium">{{ rule.diameter_min }}" to {{ rule.diameter_max }}"</span>
+                        {% else %}
+                            <span class="text-muted fst-italic">Global Apply</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-center">
+                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1 rounded-pill fw-bold">
+                            <i class="fas fa-arrow-down me-1 small"></i>{{ rule.discount_percentage }} % off
+                        </span>
+                    </td>
+                    <td class="text-center">
+                        <span class="fw-bold text-muted">{{ rule.priority }}</span>
+                    </td>
+                    <td class="text-end pe-4">
+                        <div class="btn-group shadow-sm border rounded">
+                            <a href="{% url 'pricing:discount_rule_update' rule.pk %}" class="btn btn-sm btn-light text-primary" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a href="{% url 'pricing:discount_rule_delete' rule.pk %}" class="btn btn-sm btn-light text-danger" title="Delete" onclick="return confirm('Are you sure you want to permanently delete this pricing rule?');">
+                                <i class="fas fa-trash-alt"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-5 text-muted">
+                        <i class="fas fa-tags fa-3x mb-3 text-secondary opacity-50"></i>
+                        <h6 class="fw-bold text-dark">No Pricing Rules Configured</h6>
+                        <p class="mb-0 small">The pricing engine is currently inactive. FTP margins will drop 0%.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
