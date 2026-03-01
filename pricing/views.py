@@ -99,6 +99,7 @@ def activate_draft_rule(request, pk):
     from django.shortcuts import get_object_or_404
     from .models import DiscountRule
     from django.http import HttpResponse
+    from inventory.tasks import calculate_ghost_prices
     
     if not request.user.is_staff and not request.user.is_superuser:
         return HttpResponse("Unauthorized", status=403)
@@ -108,8 +109,9 @@ def activate_draft_rule(request, pk):
         rule.priority = 0
         rule.save()
         
+        # Dispatch Ghost Price Calculation Asynchronously immediately!
+        calculate_ghost_prices.delay()
+        
     # Return empty response to let HTMX know it succeeded, or a simple span.
-    # Since we want the page to update, we'll just return a success span to replace the activate button,
-    # or rely on HTMX to swap the row. 
-    # Actually, returning an empty HTML clears the button area.
-    return HttpResponse('<span class="badge bg-success text-white me-2"><i class="fas fa-check"></i> Activated</span>')
+    # We return the new Active badge so the user has immediate visual feedback.
+    return HttpResponse('<span class="badge bg-primary text-white me-2 shadow-sm"><i class="fas fa-play-circle me-1"></i> Active</span>')

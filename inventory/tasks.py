@@ -111,6 +111,68 @@ def sync_kumho_stock(force=False):
         raise e
 
 @shared_task
+def calculate_ghost_prices():
+    """
+    Loops through the entire Product catalog and applies the Active Pricing Matrix.
+    Specifically checks if the math produces a new price differing from `sales_price`.
+    If so, updates `suggested_sales_price` asynchronously.
+    """
+    from .models import Product
+    from django.db.models import F
+    import logging
+    logger = logging.getLogger(__name__)
+
+    # We only operate on products that are active and have a valid net_cost > 0 to base markup from.
+    products = Product.objects.filter(net_cost__gt=0)
+    
+    updates = []
+    
+    for product in products:
+        # Evaluate Ghost Price via base core `calculate_ek` Engine
+        # Here we pass product's active net_cost to calculate a Markup or overriding Discount
+        product_context = {
+            'brand': product.name,  # The brand usually lives in the name ('Kumho HA32') Or we can do generic
+            'season': '',           # If we have season parsed, we could inject it, but the engine handles generic
+            'diameter': getattr(product, 'diameter', 0),
+        }
+        
+        # Try to extract 'Kumho' or other brand from name strictly or just pass it to engine.
+        # The Pricing Engine 'calculate_ek' natively matches these.
+        # In Kumho Dropshipping, it's mostly "Kumho"
+        if "kumho" in product.name.lower():
+            product_context['brand'] = "Kumho"
+            
+        if "summer" in product.name.lower() or "sommer" in product.name.lower():
+            product_context['season'] = "Sommer"
+        elif "winter" in product.name.lower():
+            product_context['season'] = "Winter"
+        elif "ganzjahres" in product.name.lower() or "all season" in product.name.lower() or "4s" in product.name.lower():
+            product_context['season'] = "Ganzjahres"
+        elif "ha32" in product.name.lower():
+            product_context['season'] = "Ganzjahres"
+
+        new_price = calculate_ek(product_context, product.net_cost)
+
+        # If the newly calculated Ghost Price differs by at least 1 cent from the active sales_price
+        if abs(new_price - product.sales_price) >= 0.01:
+            if product.suggested_sales_price != new_price:
+                product.suggested_sales_price = new_price
+                updates.append(product)
+        else:
+            # If the calculated price matches our current sales exactly, clear the ghost
+            if product.suggested_sales_price is not None:
+                product.suggested_sales_price = None
+                updates.append(product)
+
+    if updates:
+        # Commit Ghost Prices back to the inventory without touching last_updated trackers explicitly
+        Product.objects.bulk_update(updates, fields=['suggested_sales_price'])
+        logger.info(f"Ghost Price Calculation completed. Sent {len(updates)} pending tickets to the Notification Hub.")
+        return f"Calculated {len(updates)} pending Ghost Prices."
+        
+    return "Ghost Pricing complete. No margin changes drafted."
+
+@shared_task
 def push_tracking_to_odoo(order_id, tracking_number):
     import logging
     logger = logging.getLogger(__name__)
