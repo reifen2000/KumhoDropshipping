@@ -9,12 +9,17 @@ class DiscountRule(models.Model):
         ('DISCOUNT', 'Discount (Subtract)'),
         ('MARKUP', 'Markup (Add)'),
     )
+    TARGET_CHOICES = (
+        ('KB_PRICE', 'Base List Price (KB Price)'),
+        ('NET_COST', 'Active Set Cost (Compounding Net Cost)'),
+    )
 
     brand = models.CharField(max_length=100, help_text="Brand name to match, e.g., 'Kumho'")
     season = models.CharField(max_length=50, blank=True, null=True, help_text="Season to match: Sommer, Winter, Ganzjahres, or empty for all")
     diameter_min = models.IntegerField(blank=True, null=True, help_text="Minimum Rim Diameter (inclusive)")
     diameter_max = models.IntegerField(blank=True, null=True, help_text="Maximum Rim Diameter (inclusive)")
     
+    application_target = models.CharField(max_length=20, choices=TARGET_CHOICES, default='KB_PRICE')
     operation_type = models.CharField(max_length=20, choices=OPERATION_CHOICES, default='PERCENTAGE')
     operation_direction = models.CharField(max_length=10, choices=DIRECTION_CHOICES, default='DISCOUNT')
     discount_percentage = models.DecimalField(max_digits=6, decimal_places=2, help_text="Value to apply (e.g., 45.00 for 45% or 45€)")
@@ -29,4 +34,5 @@ class DiscountRule(models.Model):
     def __str__(self):
         sz = self.season if self.season else 'All Seasons'
         dia = f"{self.diameter_min}-{self.diameter_max}\"" if (self.diameter_min and self.diameter_max) else "All Dia"
-        return f"{self.brand} | {sz} | {dia} | -{self.discount_percentage}% (Pri: {self.priority})"
+        target = "KB" if self.application_target == 'KB_PRICE' else "Net Cost"
+        return f"{self.brand} | {target} | {sz} | {dia} | -{self.discount_percentage}% (Pri: {self.priority})"

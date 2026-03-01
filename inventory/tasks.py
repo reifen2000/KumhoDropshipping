@@ -148,7 +148,7 @@ def calculate_ghost_prices():
         elif "ha32" in product.name.lower():
             product_context['season'] = "Ganzjahres"
 
-        new_net_cost = calculate_ek(product_context, product.kb_price)
+        new_net_cost = calculate_ek(product_context, product.kb_price, product.net_cost)
 
         # If the newly calculated Net Cost differs by at least 1 cent from the active net_cost
         if abs(new_net_cost - product.net_cost) >= 0.01:

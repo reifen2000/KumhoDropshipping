@@ -67,6 +67,13 @@
                         <div class="col-md-6 ps-md-4">
                             <h6 class="text-uppercase text-muted fw-bold small mb-3">Engine Outputs</h6>
                             
+                            <div class="mb-4">
+                                <label class="form-label fw-bold text-dark ms-1"><i class="fas fa-crosshairs text-primary me-2"></i>Apply Math To <span class="text-danger">*</span></label>
+                                {{ form.application_target }}
+                                {% if form.application_target.errors %}<div class="text-danger small mt-1 ms-1">{{ form.application_target.errors }}</div>{% endif %}
+                                <div class="form-text ms-1 mt-2 mb-0 small text-muted"><i class="fas fa-info-circle me-1"></i>Select whether this rule forms the Supplier Net Cost or stacks on top.</div>
+                            </div>
+                            
                             <div class="p-3 bg-white border border-primary border-opacity-25 rounded-3 mb-4 shadow-sm" style="background-color: #f8fbff !important;">
                                 <label class="form-label fw-bold text-primary mb-2"><i class="fas fa-percentage me-2"></i>Discount Modifier <span class="text-danger">*</span></label>
                                 <div class="input-group">
