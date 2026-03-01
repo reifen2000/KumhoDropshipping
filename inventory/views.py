@@ -374,6 +374,34 @@ def bulk_approve_prices(request):
     return redirect('product_list')
 
 @login_required
+@require_POST
+def bulk_reject_prices(request):
+    from .models import PriceRejectionLog
+    from django.db.models import Q
+    pending = Product.objects.filter(Q(suggested_net_cost__isnull=False) | Q(suggested_sales_price__isnull=False))
+    
+    logs = []
+    for p in pending:
+        if p.suggested_net_cost:
+            logs.append(PriceRejectionLog(
+                product=p, user=request.user, price_type='net_cost', rejected_price=p.suggested_net_cost
+            ))
+            p.suggested_net_cost = None
+        if p.suggested_sales_price:
+            logs.append(PriceRejectionLog(
+                product=p, user=request.user, price_type='sales_price', rejected_price=p.suggested_sales_price
+            ))
+            p.suggested_sales_price = None
+            
+    PriceRejectionLog.objects.bulk_create(logs)
+    Product.objects.bulk_update(pending, fields=['suggested_net_cost', 'suggested_sales_price'])
+    
+    from django.shortcuts import redirect
+    from django.contrib import messages
+    messages.success(request, "All pending pricing updates have been rejected.")
+    return redirect('product_list')
+
+@login_required
 def price_history_dashboard(request):
     from .models import ProductPriceHistory, PriceRejectionLog
     approvals = ProductPriceHistory.objects.all().order_by('-changed_at')

@@ -6,7 +6,7 @@ from .services.kumho_ftp import KumhoFTP
 from .services.odoo_sync import OdooSync
 import datetime
 from django.utils import timezone
-from pricing.services import calculate_ek
+from pricing.services import calculate_prices
 
 @shared_task
 def sync_kumho_stock(force=False):
@@ -148,23 +148,32 @@ def calculate_ghost_prices():
         elif "ha32" in product.name.lower():
             product_context['season'] = "Ganzjahres"
 
-        new_net_cost = calculate_ek(product_context, product.kb_price, product.net_cost)
+        new_net_cost, new_sales_price = calculate_prices(product_context, product.kb_price, product.net_cost, product.sales_price)
 
-        # If the newly calculated Net Cost differs by at least 1 cent from the active net_cost
+        needs_update = False
+        
+        # 1. Update Suggested Net Cost Let Ghost if different
         if abs(new_net_cost - product.net_cost) >= 0.01:
             if product.suggested_net_cost != new_net_cost:
                 product.suggested_net_cost = new_net_cost
-                
-                # Automatically reset suggested_sales_price since the foundation fundamentally shifted
-                product.suggested_sales_price = None 
-                
-                updates.append(product)
+                needs_update = True
         else:
-            # If the calculated net cost matches our current net_cost exactly, clear the ghost
             if product.suggested_net_cost is not None:
                 product.suggested_net_cost = None
+                needs_update = True
+                
+        # 2. Update Suggested Sales Price Let Ghost if different
+        if abs(new_sales_price - product.sales_price) >= 0.01:
+            if product.suggested_sales_price != new_sales_price:
+                product.suggested_sales_price = new_sales_price
+                needs_update = True
+        else:
+            if product.suggested_sales_price is not None:
                 product.suggested_sales_price = None
-                updates.append(product)
+                needs_update = True
+
+        if needs_update:
+            updates.append(product)
 
     if updates:
         # Commit Net Cost Ghost Prices back to the inventory 

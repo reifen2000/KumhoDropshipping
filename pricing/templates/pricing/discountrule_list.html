@@ -8,13 +8,10 @@
         <h3 class="mb-1 text-dark fw-bold">Pricing Algorithms Engine</h3>
         <p class="text-muted small mb-0">Control automated margin discounts applied to incoming FTP products.</p>
     </div>
-    <div class="dropdown">
-        <button class="btn btn-outline-secondary dropdown-toggle shadow-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-            <i class="fas fa-cog me-1"></i> Management
+    <div class="d-flex gap-2">
+        <button class="btn btn-primary shadow-sm fw-bold" onclick="document.getElementById('manual-insert-card').scrollIntoView({behavior: 'smooth'})">
+            <i class="fas fa-plus me-1"></i> Add New Rule
         </button>
-        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
-            <li><a class="dropdown-item text-danger" href="{% url 'pricing:discount_rule_create' %}"><i class="fas fa-trash me-2"></i> Mass Delete</a></li>
-        </ul>
     </div>
 </div>
 
@@ -48,7 +45,7 @@
 
     <!-- Right: Quick Manual Insert Form -->
     <div class="col-lg-6">
-        <div class="card shadow-sm border-0 rounded-4 h-100">
+        <div class="card shadow-sm border-0 rounded-4 h-100" id="manual-insert-card">
             <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
                 <h6 class="m-0 fw-bold text-dark"><i class="fas fa-sliders-h me-2 text-primary"></i> Direct Manual Insert</h6>
                 <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill px-2 py-1 small">Advanced Mode</span>
@@ -77,11 +74,15 @@
                             {{ form.diameter_max.label_tag }}
                             {{ form.diameter_max }}
                         </div>
-                        <div class="col-6">
+                        <div class="col-4">
+                            {{ form.application_target.label_tag }}
+                            {{ form.application_target }}
+                        </div>
+                        <div class="col-4">
                             {{ form.operation_type.label_tag }}
                             {{ form.operation_type }}
                         </div>
-                        <div class="col-6">
+                        <div class="col-4">
                             {{ form.operation_direction.label_tag }}
                             {{ form.operation_direction }}
                         </div>

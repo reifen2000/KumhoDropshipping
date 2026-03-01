@@ -9,6 +9,7 @@ urlpatterns = [
     path('shipments/', views.shipment_list, name='shipment_list'),
     path('ftp-live/', views.ftp_stock_list, name='ftp_stock_list'),
     path('products/approve-prices/', views.bulk_approve_prices, name='bulk_approve_prices'),
+    path('products/reject-prices/', views.bulk_reject_prices, name='bulk_reject_prices'),
     path('products/<str:sku>/approve/<str:price_type>/', views.approve_price, name='approve_price'),
     path('products/<str:sku>/reject/<str:price_type>/', views.reject_price, name='reject_price'),
     path('history/', views.price_history_dashboard, name='price_history_dashboard'),
