@@ -90,3 +90,24 @@ class DiscountRuleDeleteView(StaffRequiredMixin, DeleteView):
     def delete(self, request, *args, **kwargs):
         messages.success(self.request, "Pricing rule deleted successfully.")
         return super().delete(request, *args, **kwargs)
+
+@login_required
+@require_POST
+def activate_draft_rule(request, pk):
+    from django.shortcuts import get_object_or_404
+    from .models import DiscountRule
+    from django.http import HttpResponse
+    
+    if not request.user.is_staff and not request.user.is_superuser:
+        return HttpResponse("Unauthorized", status=403)
+        
+    rule = get_object_or_404(DiscountRule, pk=pk)
+    if rule.priority == -1:
+        rule.priority = 0
+        rule.save()
+        
+    # Return empty response to let HTMX know it succeeded, or a simple span.
+    # Since we want the page to update, we'll just return a success span to replace the activate button,
+    # or rely on HTMX to swap the row. 
+    # Actually, returning an empty HTML clears the button area.
+    return HttpResponse('<span class="badge bg-success text-white me-2"><i class="fas fa-check"></i> Activated</span>')

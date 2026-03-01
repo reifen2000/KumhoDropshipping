@@ -171,7 +171,7 @@
 
 <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
     <div class="card-header bg-white py-3 border-bottom">
-        <h6 class="m-0 fw-bold text-muted"><i class="fas fa-tags me-2"></i> Active Discount Matrix</h6>
+        <h6 class="m-0 fw-bold text-muted"><i class="fas fa-tags me-2"></i> Active Pricing Matrix</h6>
     </div>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
@@ -180,7 +180,7 @@
                     <th class="ps-4">Target Brand</th>
                     <th>Season Filter</th>
                     <th>Tyre Size Range</th>
-                    <th class="text-center">Discount Execution</th>
+                    <th class="text-center">Pricing Execution</th>
                     <th class="text-center">System Priority</th>
                     <th class="text-end pe-4">Manage</th>
                 </tr>
@@ -220,8 +220,15 @@
                     <td class="text-center">
                         <span class="fw-bold text-muted">{{ rule.priority }}</span>
                     </td>
-                    <td class="text-end pe-4">
+                    <td class="text-end pe-4" id="activate-box-{{ rule.pk }}">
                         {% if rule.priority == -1 %}
+                            <button class="btn btn-sm btn-success rounded-pill fw-bold px-3 me-2 shadow-sm"
+                                    hx-post="{% url 'pricing:discount_rule_activate' rule.pk %}"
+                                    hx-target="#activate-box-{{ rule.pk }}"
+                                    hx-swap="innerHTML"
+                                    hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+                                <i class="fas fa-bolt me-1"></i> Activate
+                            </button>
                             <span class="badge bg-warning text-dark me-2">Draft</span>
                         {% endif %}
                         <div class="btn-group shadow-sm border rounded">
@@ -239,7 +246,7 @@
                     <td colspan="6" class="text-center py-5 text-muted">
                         <i class="fas fa-tags fa-3x mb-3 text-secondary opacity-50"></i>
                         <h6 class="fw-bold text-dark">No Pricing Rules Configured</h6>
-                        <p class="mb-0 small">The pricing engine is currently inactive. FTP margins will drop 0%.</p>
+                        <p class="mb-0 small">The pricing engine is currently inactive. FTP margins will remain strictly untouched.</p>
                     </td>
                 </tr>
                 {% endfor %}
