@@ -76,10 +76,10 @@ def parse_pricing_command_regex(user_input: str) -> Optional[PricingIntent]:
         season = "Ganzjahres"
         
     # 3. Detect Amount & Type
-    amt_match = re.search(r'(\d+(?:\.\d+)?)\s*(%|€|euro)', user_input)
+    amt_match = re.search(r'(?:%|€|euro)?\s*(\d+(?:\.\d+)?)\s*(?:%|€|euro|percent(?:age)?)?', user_input)
     if amt_match:
         amount = float(amt_match.group(1))
-        if amt_match.group(2) == '%':
+        if "%" in user_input or "percent" in user_input:
             operation_type = "PERCENTAGE"
             
     # 4. Detect Direction
@@ -87,7 +87,7 @@ def parse_pricing_command_regex(user_input: str) -> Optional[PricingIntent]:
         operation_direction = "MARKUP"
         
     # 5. Detect Diameter
-    dia_match = re.search(r'(\d{2})\s*(?:inch|zoll|")', user_input)
+    dia_match = re.search(r'(\d{2})\s*(?:inch|zoll|"|\-inch)', user_input)
     if dia_match:
         diameter_min = int(dia_match.group(1))
         diameter_max = int(dia_match.group(1))
