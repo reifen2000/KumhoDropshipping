@@ -69,8 +69,11 @@ class DiscountRuleCreateView(StaffRequiredMixin, CreateView):
     success_url = reverse_lazy('pricing:discount_rule_list')
     
     def form_valid(self, form):
-        messages.success(self.request, "Pricing rule created successfully.")
-        return super().form_valid(form)
+        from inventory.tasks import calculate_ghost_prices
+        messages.success(self.request, "Pricing rule created successfully. Recalculating ghost prices...")
+        response = super().form_valid(form)
+        calculate_ghost_prices.delay()
+        return response
 
 class DiscountRuleUpdateView(StaffRequiredMixin, UpdateView):
     model = DiscountRule
@@ -79,8 +82,11 @@ class DiscountRuleUpdateView(StaffRequiredMixin, UpdateView):
     success_url = reverse_lazy('pricing:discount_rule_list')
     
     def form_valid(self, form):
-        messages.success(self.request, "Pricing rule updated successfully.")
-        return super().form_valid(form)
+        from inventory.tasks import calculate_ghost_prices
+        messages.success(self.request, "Pricing rule updated successfully. Recalculating ghost prices...")
+        response = super().form_valid(form)
+        calculate_ghost_prices.delay()
+        return response
 
 class DiscountRuleDeleteView(StaffRequiredMixin, DeleteView):
     model = DiscountRule
