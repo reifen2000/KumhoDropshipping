@@ -57,6 +57,10 @@
                 <form method="post" action="{% url 'pricing:discount_rule_create' %}">
                     {% csrf_token %}
                     <div class="row g-3">
+                        <div class="col-12 mb-2">
+                            <label class="form-label text-warning fw-bold"><i class="fas fa-bullseye me-1"></i> Specific Tire Override</label>
+                            {{ form.specific_product }}
+                        </div>
                         <div class="col-4">
                             {{ form.brand.label_tag }}
                             {{ form.brand }}
@@ -77,7 +81,15 @@
                             {{ form.diameter_max.label_tag }}
                             {{ form.diameter_max }}
                         </div>
-                        <div class="col-4">
+                        <div class="col-6 mt-2">
+                            <label class="form-label fw-bold text-primary"><i class="far fa-clock"></i> Valid From</label>
+                            {{ form.valid_from }}
+                        </div>
+                        <div class="col-6 mt-2">
+                            <label class="form-label fw-bold text-danger"><i class="far fa-calendar-times"></i> Valid Until</label>
+                            {{ form.valid_until }}
+                        </div>
+                        <div class="col-4 mt-2">
                             {{ form.application_target.label_tag }}
                             {{ form.application_target }}
                         </div>
@@ -289,4 +301,8 @@
         </table>
     </div>
 </div>
+
+{{ form.media.css }}
+{{ form.media.js }}
+
 {% endblock %}
