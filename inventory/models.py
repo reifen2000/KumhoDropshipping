@@ -26,7 +26,9 @@ class Product(models.Model):
     
     # Ghost Pricing Caches
     suggested_net_cost = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True, help_text="Pending Internal Rule Calculation")
+    suggested_net_cost_reason = models.CharField(max_length=255, blank=True, null=True)
     suggested_sales_price = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True, help_text="Pending MarginOps Suggestion")
+    suggested_sales_price_reason = models.CharField(max_length=255, blank=True, null=True)
     
     # Integration
     odoo_product_id = models.IntegerField(blank=True, null=True, help_text="ID in Odoo")

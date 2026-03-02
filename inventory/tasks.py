@@ -148,7 +148,7 @@ def calculate_ghost_prices():
         elif "ha32" in product.name.lower():
             product_context['season'] = "Ganzjahres"
 
-        new_net_cost, new_sales_price = calculate_prices(product_context, product.kb_price, product.net_cost, product.sales_price)
+        new_net_cost, new_sales_price, kb_reason, nc_reason = calculate_prices(product_context, product.kb_price, product.net_cost, product.sales_price)
 
         needs_update = False
         
@@ -156,20 +156,24 @@ def calculate_ghost_prices():
         if abs(new_net_cost - product.net_cost) >= 0.01:
             if product.suggested_net_cost != new_net_cost:
                 product.suggested_net_cost = new_net_cost
+                product.suggested_net_cost_reason = kb_reason
                 needs_update = True
         else:
             if product.suggested_net_cost is not None:
                 product.suggested_net_cost = None
+                product.suggested_net_cost_reason = None
                 needs_update = True
                 
         # 2. Update Suggested Sales Price Let Ghost if different
         if abs(new_sales_price - product.sales_price) >= 0.01:
             if product.suggested_sales_price != new_sales_price:
                 product.suggested_sales_price = new_sales_price
+                product.suggested_sales_price_reason = nc_reason
                 needs_update = True
         else:
             if product.suggested_sales_price is not None:
                 product.suggested_sales_price = None
+                product.suggested_sales_price_reason = None
                 needs_update = True
 
         if needs_update:
@@ -177,7 +181,7 @@ def calculate_ghost_prices():
 
     if updates:
         # Commit Net Cost Ghost Prices back to the inventory 
-        Product.objects.bulk_update(updates, fields=['suggested_net_cost', 'suggested_sales_price'])
+        Product.objects.bulk_update(updates, fields=['suggested_net_cost', 'suggested_sales_price', 'suggested_net_cost_reason', 'suggested_sales_price_reason'])
         logger.info(f"Ghost Net Cost Calculation completed. Sent {len(updates)} pending tickets to the Notification Hub.")
         return f"Calculated {len(updates)} pending Ghost Net Costs."
         

@@ -35,11 +35,13 @@ def calculate_prices(product_data, kb_price, current_net_cost, current_sales_pri
         Q(diameter_min__lte=diameter, diameter_max__gte=diameter)
     )
 
-    all_matching = DiscountRule.objects.filter(query & season_query & dia_query).order_by('-priority')
+    all_matching = DiscountRule.objects.filter(query & season_query & dia_query & Q(is_active=True)).order_by('-priority')
     
     # 1. Pipeline Stage: KB_PRICE -> Net Cost
     kb_rule = all_matching.filter(application_target='KB_PRICE').first()
+    kb_rule_name = None
     if kb_rule:
+        kb_rule_name = f"Rule #{kb_rule.id}"
         ek_price = kb_price
         modifier = kb_rule.discount_percentage / Decimal('100.0') if kb_rule.operation_type == 'PERCENTAGE' else kb_rule.discount_percentage
         if kb_rule.operation_type == 'PERCENTAGE':
@@ -58,7 +60,9 @@ def calculate_prices(product_data, kb_price, current_net_cost, current_sales_pri
 
     # 2. Pipeline Stage: NET_COST -> Sales Price
     nc_rule = all_matching.filter(application_target='NET_COST').first()
+    nc_rule_name = None
     if nc_rule:
+        nc_rule_name = f"Rule #{nc_rule.id}"
         sp_price = new_net_cost
         modifier = nc_rule.discount_percentage / Decimal('100.0') if nc_rule.operation_type == 'PERCENTAGE' else nc_rule.discount_percentage
         if nc_rule.operation_type == 'PERCENTAGE':
@@ -75,4 +79,4 @@ def calculate_prices(product_data, kb_price, current_net_cost, current_sales_pri
     else:
         new_sales_price = new_net_cost.quantize(Decimal('0.01'))
 
-    return new_net_cost, new_sales_price
+    return new_net_cost, new_sales_price, kb_rule_name, nc_rule_name

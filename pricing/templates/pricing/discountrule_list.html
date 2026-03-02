@@ -9,7 +9,7 @@
         <p class="text-muted small mb-0">Control automated margin discounts applied to incoming FTP products.</p>
     </div>
     <div class="d-flex gap-2">
-        <button class="btn btn-primary shadow-sm fw-bold" onclick="document.getElementById('manual-insert-card').scrollIntoView({behavior: 'smooth'})">
+        <button class="btn btn-primary shadow-sm fw-bold" onclick="document.getElementById('manual-insert-card').scrollIntoView({behavior: 'smooth'}); setTimeout(() => document.getElementById('id_brand').focus(), 500);">
             <i class="fas fa-plus me-1"></i> Add New Rule
         </button>
     </div>
@@ -189,9 +189,10 @@
             </thead>
             <tbody>
                 {% for rule in rules %}
-                <tr>
+                <tr class="{% if not rule.is_active %}opacity-50 bg-light{% endif %}">
                     <td class="ps-4">
-                        <span class="fw-bold text-dark"><i class="fas fa-bullseye text-primary me-2 flex-shrink-0"></i>{{ rule.brand }}</span>
+                        <span class="fw-bold text-dark d-block">Rule #{{ rule.id }}</span>
+                        <small class="text-muted"><i class="fas fa-bullseye text-primary me-1 flex-shrink-0"></i>{{ rule.brand|default:"All Brands" }}</small>
                     </td>
                     <td>
                         {% if rule.application_target == 'KB_PRICE' %}
@@ -236,11 +237,27 @@
                                     hx-target="#activate-box-{{ rule.pk }}"
                                     hx-swap="innerHTML"
                                     hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
-                                <i class="fas fa-bolt me-1"></i> Activate
+                                <i class="fas fa-bolt me-1"></i> Promote to Active
                             </button>
                             <span class="badge bg-warning text-dark me-2 shadow-sm">Draft</span>
                         {% else %}
-                            <span class="badge bg-primary text-white me-2 shadow-sm"><i class="fas fa-play-circle me-1"></i> Active</span>
+                            <form action="{% url 'pricing:discount_rule_toggle' rule.pk %}" method="post" class="d-inline">
+                                {% csrf_token %}
+                                {% if rule.is_active %}
+                                    <button type="submit" class="btn btn-sm btn-outline-warning rounded-pill px-3 me-2 shadow-sm">
+                                        <i class="fas fa-pause-circle me-1"></i> Deactivate
+                                    </button>
+                                {% else %}
+                                    <button type="submit" class="btn btn-sm btn-outline-success rounded-pill px-3 me-2 shadow-sm">
+                                        <i class="fas fa-play-circle me-1"></i> Activate
+                                    </button>
+                                {% endif %}
+                            </form>
+                            {% if rule.is_active %}
+                                <span class="badge bg-primary text-white me-2 shadow-sm"><i class="fas fa-play-circle me-1"></i> Active</span>
+                            {% else %}
+                                <span class="badge bg-secondary text-white me-2 shadow-sm"><i class="fas fa-pause-circle me-1"></i> Inactive</span>
+                            {% endif %}
                         {% endif %}
                         <div class="btn-group shadow-sm border rounded">
                             <a href="{% url 'pricing:discount_rule_update' rule.pk %}" class="btn btn-sm btn-light text-primary" title="Edit">

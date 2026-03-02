@@ -84,14 +84,15 @@ class DiscountRuleUpdateView(StaffRequiredMixin, UpdateView):
 
 class DiscountRuleDeleteView(StaffRequiredMixin, DeleteView):
     model = DiscountRule
+    template_name = 'pricing/discountrule_confirm_delete.html'
     success_url = reverse_lazy('pricing:discount_rule_list')
     
-    def get(self, request, *args, **kwargs):
-        return self.post(request, *args, **kwargs)
-        
     def delete(self, request, *args, **kwargs):
-        messages.success(self.request, "Pricing rule deleted successfully.")
-        return super().delete(request, *args, **kwargs)
+        from inventory.tasks import calculate_ghost_prices
+        response = super().delete(request, *args, **kwargs)
+        messages.success(self.request, "Pricing rule deleted successfully. Recalculating ghost prices...")
+        calculate_ghost_prices.delay()
+        return response
 
 @login_required
 @require_POST
@@ -113,5 +114,29 @@ def activate_draft_rule(request, pk):
         calculate_ghost_prices.delay()
         
     # Return empty response to let HTMX know it succeeded, or a simple span.
+    return HttpResponse("")
+
+@login_required
+@require_POST
+def toggle_rule_active(request, pk):
+    from django.shortcuts import get_object_or_404, redirect
+    from .models import DiscountRule
+    from inventory.tasks import calculate_ghost_prices
+    from django.contrib import messages
+    
+    if not request.user.is_staff and not request.user.is_superuser:
+        return HttpResponse("Unauthorized", status=403)
+        
+    rule = get_object_or_404(DiscountRule, pk=pk)
+    rule.is_active = not rule.is_active
+    rule.save()
+    
+    status = "activated" if rule.is_active else "deactivated"
+    messages.success(request, f"Pricing rule {status} successfully. Recalculating ghost prices...")
+    
+    # Recalculate affected prices
+    calculate_ghost_prices.delay()
+    
+    return redirect('pricing:discount_rule_list')
     # We return the new Active badge so the user has immediate visual feedback.
     return HttpResponse('<span class="badge bg-primary text-white me-2 shadow-sm"><i class="fas fa-play-circle me-1"></i> Active</span>')

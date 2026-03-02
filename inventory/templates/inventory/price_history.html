@@ -35,44 +35,53 @@
               </tr>
             </thead>
             <tbody>
-              {% for h in approvals %}
-              <tr class="{% if h.is_reverted %}table-active text-muted{% endif %}">
-                <td>{{ h.changed_at|date:"Y-m-d H:i" }}</td>
-                <td>
-                  <a href="{% url 'product_detail' h.product.sku %}" class="fw-bold text-decoration-none">
-                    {{ h.product.sku }}
-                  </a>
-                </td>
-                <td>
-                  {% if h.user %}
-                    <span class="badge bg-info"><i class="fas fa-user me-1"></i> {{ h.user.username }}</span>
-                  {% else %}
-                    <span class="badge bg-secondary">System</span>
-                  {% endif %}
-                </td>
-                <td>
-                  {% if h.price_type == 'net_cost' %}
-                    <span class="badge bg-primary">Net Cost</span>
-                  {% else %}
-                    <span class="badge bg-warning text-dark">Sales Price</span>
-                  {% endif %}
-                </td>
-                <td class="text-danger"><del>{{ h.old_kb_price }} €</del></td>
-                <td class="text-success fw-bold">{{ h.new_kb_price }} €</td>
-                <td class="text-end" id="revert-btn-{{ h.id }}">
-                  {% if h.is_reverted %}
-                    <span class="badge bg-secondary rounded-pill px-3 py-2"><i class="fas fa-undo me-1"></i> Reverted</span>
-                  {% else %}
-                    <button class="btn btn-sm btn-outline-danger rounded-pill px-3"
-                            hx-post="{% url 'revert_price_action' h.id %}"
-                            hx-target="#revert-btn-{{ h.id }}"
-                            hx-swap="outerHTML"
-                            hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
-                      <i class="fas fa-undo me-1"></i> Revert
-                    </button>
-                  {% endif %}
-                </td>
-              </tr>
+              {% regroup approvals by changed_at|date:"Y-m-d H:i" as approvals_grouped %}
+              {% for group in approvals_grouped %}
+                  <tr class="table-light border-top border-2">
+                    <td colspan="7" class="fw-bold text-dark">
+                        <i class="fas fa-clock text-muted me-2"></i> {{ group.grouper }}
+                        <span class="badge bg-secondary ms-2 rounded-pill">{{ group.list|length }} Action(s)</span>
+                    </td>
+                  </tr>
+                  {% for h in group.list %}
+                  <tr class="{% if h.is_reverted %}table-active text-muted{% endif %}">
+                    <td></td> <!-- Indent to show grouping -->
+                    <td>
+                      <a href="{% url 'product_detail' h.product.sku %}" class="fw-bold text-decoration-none">
+                        {{ h.product.sku }}
+                      </a>
+                    </td>
+                    <td>
+                      {% if h.user %}
+                        <span class="badge bg-info"><i class="fas fa-user me-1"></i> {{ h.user.username }}</span>
+                      {% else %}
+                        <span class="badge bg-secondary">System</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% if h.price_type == 'net_cost' %}
+                        <span class="badge bg-primary">Net Cost</span>
+                      {% else %}
+                        <span class="badge bg-warning text-dark">Sales Price</span>
+                      {% endif %}
+                    </td>
+                    <td class="text-danger"><del>{{ h.old_kb_price }} €</del></td>
+                    <td class="text-success fw-bold">{{ h.new_kb_price }} €</td>
+                    <td class="text-end" id="revert-btn-{{ h.id }}">
+                      {% if h.is_reverted %}
+                        <span class="badge bg-secondary rounded-pill px-3 py-2"><i class="fas fa-undo me-1"></i> Reverted</span>
+                      {% else %}
+                        <button class="btn btn-sm btn-outline-danger rounded-pill px-3"
+                                hx-post="{% url 'revert_price_action' h.id %}"
+                                hx-target="#revert-btn-{{ h.id }}"
+                                hx-swap="outerHTML"
+                                hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+                          <i class="fas fa-undo me-1"></i> Revert
+                        </button>
+                      {% endif %}
+                    </td>
+                  </tr>
+                  {% endfor %}
               {% empty %}
               <tr>
                 <td colspan="7" class="text-center py-4 text-muted">No ghost prices have been approved yet.</td>
@@ -101,30 +110,39 @@
               </tr>
             </thead>
             <tbody>
-              {% for r in rejections %}
-              <tr>
-                <td>{{ r.created_at|date:"Y-m-d H:i" }}</td>
-                <td>
-                  <a href="{% url 'product_detail' r.product.sku %}" class="fw-bold text-decoration-none text-dark">
-                    {{ r.product.sku }}
-                  </a>
-                </td>
-                <td>
-                  {% if r.user %}
-                    <span class="badge bg-info"><i class="fas fa-user me-1"></i> {{ r.user.username }}</span>
-                  {% else %}
-                    <span class="badge bg-secondary">System</span>
-                  {% endif %}
-                </td>
-                <td>
-                  {% if r.price_type == 'net_cost' %}
-                    <span class="badge bg-primary">Net Cost</span>
-                  {% else %}
-                    <span class="badge bg-warning text-dark">Sales Price</span>
-                  {% endif %}
-                </td>
-                <td class="text-danger fw-bold"><del>{{ r.rejected_price }} €</del></td>
-              </tr>
+              {% regroup rejections by created_at|date:"Y-m-d H:i" as rejections_grouped %}
+              {% for group in rejections_grouped %}
+                  <tr class="table-light border-top border-2">
+                    <td colspan="5" class="fw-bold text-dark">
+                        <i class="fas fa-clock text-muted me-2"></i> {{ group.grouper }}
+                        <span class="badge bg-secondary ms-2 rounded-pill">{{ group.list|length }} Action(s)</span>
+                    </td>
+                  </tr>
+                  {% for r in group.list %}
+                  <tr>
+                    <td></td> <!-- Indent -->
+                    <td>
+                      <a href="{% url 'product_detail' r.product.sku %}" class="fw-bold text-decoration-none text-dark">
+                        {{ r.product.sku }}
+                      </a>
+                    </td>
+                    <td>
+                      {% if r.user %}
+                        <span class="badge bg-info"><i class="fas fa-user me-1"></i> {{ r.user.username }}</span>
+                      {% else %}
+                        <span class="badge bg-secondary">System</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% if r.price_type == 'net_cost' %}
+                        <span class="badge bg-primary">Net Cost</span>
+                      {% else %}
+                        <span class="badge bg-warning text-dark">Sales Price</span>
+                      {% endif %}
+                    </td>
+                    <td class="text-danger fw-bold"><del>{{ r.rejected_price }} €</del></td>
+                  </tr>
+                  {% endfor %}
               {% empty %}
               <tr>
                 <td colspan="5" class="text-center py-4 text-muted">No ghost prices have been rejected yet.</td>

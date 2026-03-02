@@ -163,6 +163,11 @@
                                     {% else %}
                                         <span class="fw-bold text-danger ms-1">€ {{ product.suggested_net_cost }}</span>
                                     {% endif %}
+                                    {% if product.suggested_net_cost_reason %}
+                                        <div class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 mt-1 px-1 py-0 shadow-sm" style="font-size: 0.65rem;" title="Traceability">
+                                            <i class="fas fa-microchip me-1"></i> {{ product.suggested_net_cost_reason }}
+                                        </div>
+                                    {% endif %}
                                 </div>
                                 <div class="position-absolute bg-white shadow border rounded p-1 d-none action-fabs" style="top: -30px; z-index: 10;">
                                     <button hx-post="{% url 'approve_price' product.sku 'net_cost' %}" hx-target="#nc-cell-{{ product.sku }}" hx-swap="innerHTML" class="btn btn-sm btn-success py-0 px-2 shadow-sm rounded-pill"><i class="fas fa-check"></i></button>
@@ -182,6 +187,11 @@
                                         <span class="fw-bold text-success ms-1">€ {{ product.suggested_sales_price }}</span>
                                     {% else %}
                                         <span class="fw-bold text-danger ms-1">€ {{ product.suggested_sales_price }}</span>
+                                    {% endif %}
+                                    {% if product.suggested_sales_price_reason %}
+                                        <div class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 mt-1 px-1 py-0 shadow-sm" style="font-size: 0.65rem;" title="Traceability">
+                                            <i class="fas fa-microchip me-1"></i> {{ product.suggested_sales_price_reason }}
+                                        </div>
                                     {% endif %}
                                 </div>
                                 <div class="position-absolute bg-white shadow border rounded p-1 d-none action-fabs" style="top: -30px; z-index: 10;">

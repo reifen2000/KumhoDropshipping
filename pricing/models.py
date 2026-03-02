@@ -24,6 +24,7 @@ class DiscountRule(models.Model):
     operation_direction = models.CharField(max_length=10, choices=DIRECTION_CHOICES, default='DISCOUNT')
     discount_percentage = models.DecimalField(max_digits=6, decimal_places=2, help_text="Value to apply (e.g., 45.00 for 45% or 45€)")
     priority = models.IntegerField(default=0, help_text="Higher number means higher priority. Used to resolve conflicts.")
+    is_active = models.BooleanField(default=True, help_text="Turn off to disable the rule without deleting it.")
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
