@@ -122,6 +122,7 @@
                     <th class="py-3">Model</th>
                     <th class="py-3 text-center">Season</th>
                     <th class="py-3 text-center">Stock</th>
+                    <th class="py-3 text-center">KB Price</th>
                     <th class="py-3 text-center">Net Cost</th>
                     <th class="py-3 text-center">Sales Price</th>
                     <th class="py-3 text-center pe-4">Details</th>
@@ -152,6 +153,9 @@
                         {% else %}
                         <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 rounded-pill px-2 py-1">0</span>
                         {% endif %}
+                    </td>
+                    <td class="text-center align-middle">
+                        <span class="text-muted small">€ {{ product.kb_price }}</span>
                     </td>
                     <td class="text-center align-middle" id="nc-cell-{{ product.sku }}">
                         {% if product.suggested_net_cost and product.suggested_net_cost != product.net_cost %}

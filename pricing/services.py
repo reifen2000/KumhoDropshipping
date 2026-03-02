@@ -77,6 +77,7 @@ def calculate_prices(product_data, kb_price, current_net_cost, current_sales_pri
                 sp_price = new_net_cost + modifier
         new_sales_price = max(Decimal('0.00'), sp_price.quantize(Decimal('0.01')))
     else:
-        new_sales_price = new_net_cost.quantize(Decimal('0.01'))
+        # Fallback to 25% Markup on Net Cost if no Sales Price rules exist
+        new_sales_price = (new_net_cost * Decimal('1.25')).quantize(Decimal('0.01'))
 
     return new_net_cost, new_sales_price, kb_rule_name, nc_rule_name
