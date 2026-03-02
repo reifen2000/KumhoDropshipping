@@ -142,10 +142,37 @@ def restore_rule(request, pk):
     rule.is_deleted = False
     rule.save()
     
-    messages.success(request, "Pricing rule restored successfully.")
+    messages.success(request, f"Pricing Rule successfully {'toggled'}.")
     calculate_ghost_prices.delay()
     
-    return redirect('pricing:archived_rules')
+    return redirect('pricing:discount_rule_list')
+
+@login_required
+@require_GET
+def api_product_details(request, pk):
+    from django.http import JsonResponse
+    from inventory.models import Product
+    from django.shortcuts import get_object_or_404
+    
+    product = get_object_or_404(Product, pk=pk)
+    
+    brand = product.specs.get('brand', '') if product.specs else ''
+    if not brand:
+        if "kumho" in product.name.lower() or product.name.lower().startswith("kh "):
+            brand = "Kumho"
+            
+    season = product.get_season_display()
+    if season == '-':
+        season = ''
+        
+    diameter = product.diameter or ''
+    
+    return JsonResponse({
+        'status': 'success',
+        'brand': brand,
+        'season': season,
+        'diameter': diameter
+    })
 
 @login_required
 @require_POST

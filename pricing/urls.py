@@ -13,4 +13,5 @@ urlpatterns = [
     path('rules/<int:pk>/toggle/', views.toggle_rule_active, name='discount_rule_toggle'),
     path('rules/<int:pk>/restore/', views.restore_rule, name='discount_rule_restore'),
     path('agent/', views.AgentChatView.as_view(), name='agent_chat'),
+    path('api/product-details/<int:pk>/', views.api_product_details, name='api_product_details'),
 ]

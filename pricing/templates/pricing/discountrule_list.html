@@ -140,6 +140,41 @@
 </style>
 
 <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        $('#id_specific_product').on('select2:select', function (e) {
+            var data = e.params.data;
+            if (data.id) {
+                fetch(`/pricing/api/product-details/${data.id}/`)
+                    .then(response => response.json())
+                    .then(res => {
+                        if (res.status === 'success') {
+                            document.getElementById('id_brand').value = res.brand;
+                            document.getElementById('id_season').value = res.season;
+                            document.getElementById('id_diameter_min').value = res.diameter;
+                            document.getElementById('id_diameter_max').value = res.diameter;
+                            
+                            // Optional flash visual feedback
+                            ['id_brand', 'id_season', 'id_diameter_min', 'id_diameter_max'].forEach(id => {
+                                let el = document.getElementById(id);
+                                el.style.transition = 'background-color 0.3s';
+                                el.style.backgroundColor = '#d4edda';
+                                setTimeout(() => { el.style.backgroundColor = ''; }, 600);
+                            });
+                        }
+                    });
+            }
+        });
+        
+        $('#id_specific_product').on('select2:unselect', function (e) {
+            document.getElementById('id_brand').value = '';
+            document.getElementById('id_season').value = '';
+            document.getElementById('id_diameter_min').value = '';
+            document.getElementById('id_diameter_max').value = '';
+        });
+    });
+</script>
+
+<script>
     function sendAgentCommand() {
         const input = document.getElementById('agentInput').value;
         if (!input) return;
