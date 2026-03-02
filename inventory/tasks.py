@@ -131,6 +131,7 @@ def calculate_ghost_prices():
         # Evaluate Ghost Net Cost via base core `calculate_ek` Engine
         # Here we pipe product's immutable kb_price to calculate the final Supplier Purchase Price
         product_context = {
+            'id': product.id,
             'brand': product.name,
             'season': '',
             'diameter': getattr(product, 'diameter', 0),

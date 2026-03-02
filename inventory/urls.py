@@ -4,6 +4,7 @@ from . import views
 urlpatterns = [
     path('', views.home, name='home'),
     path('products/', views.product_list, name='product_list'),
+    path('products/add/', views.ProductCreateView.as_view(), name='product_add'),
     path('products/approve-prices/', views.bulk_approve_prices, name='bulk_approve_prices'),
     path('products/reject-prices/', views.bulk_reject_prices, name='bulk_reject_prices'),
     path('products/<str:sku>/approve/<str:price_type>/', views.approve_price, name='approve_price'),

@@ -25,6 +25,11 @@ class DiscountRule(models.Model):
     discount_percentage = models.DecimalField(max_digits=6, decimal_places=2, help_text="Value to apply (e.g., 45.00 for 45% or 45€)")
     priority = models.IntegerField(default=0, help_text="Higher number means higher priority. Used to resolve conflicts.")
     is_active = models.BooleanField(default=True, help_text="Turn off to disable the rule without deleting it.")
+    is_deleted = models.BooleanField(default=False, help_text="Soft delete flag for archiving rules")
+    
+    specific_product = models.ForeignKey('inventory.Product', on_delete=models.CASCADE, blank=True, null=True, help_text="Apply rule only to this specific product")
+    valid_from = models.DateTimeField(blank=True, null=True, help_text="Rule becomes active on this date")
+    valid_until = models.DateTimeField(blank=True, null=True, help_text="Rule expires after this date")
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

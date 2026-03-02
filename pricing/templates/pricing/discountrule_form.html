@@ -34,6 +34,13 @@
                         <div class="col-md-6 border-end">
                             <h6 class="text-uppercase text-muted fw-bold small mb-3">Target Matchers</h6>
                             
+                            <div class="alert alert-warning border border-warning shadow-sm p-3 mb-4 rounded-3 bg-opacity-10 py-2">
+                                <label class="form-label fw-bold text-dark mb-1"><i class="fas fa-bullseye me-1 text-warning"></i> Specific Tire Override</label>
+                                {{ form.specific_product }}
+                                {% if form.specific_product.errors %}<div class="text-danger small mt-1">{{ form.specific_product.errors }}</div>{% endif %}
+                                <div class="form-text mt-1 small text-dark"><i class="fas fa-info-circle me-1"></i>If selected, this rule ONLY applies to this tire. Brand/Season below will be ignored.</div>
+                            </div>
+
                             <div class="mb-3">
                                 <label class="form-label fw-medium text-dark ms-1">Tire Manufacturer / Brand <span class="text-danger">*</span></label>
                                 {{ form.brand }}
@@ -60,6 +67,18 @@
                                 <div class="col-6 mb-3">
                                     <label class="form-label fw-medium text-dark ms-1">Max Dia (")</label>
                                     {{ form.diameter_max }}
+                                </div>
+                            </div>
+                            
+                            <h6 class="text-uppercase text-muted fw-bold small mb-3 mt-3 border-top pt-4">Time Schedule Target</h6>
+                            <div class="row">
+                                <div class="col-6 mb-3">
+                                    <label class="form-label fw-medium text-dark ms-1"><i class="far fa-clock text-primary me-1"></i> Valid From</label>
+                                    {{ form.valid_from }}
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <label class="form-label fw-medium text-dark ms-1"><i class="far fa-calendar-times text-danger me-1"></i> Valid Until</label>
+                                    {{ form.valid_until }}
                                 </div>
                             </div>
                         </div>
@@ -115,4 +134,31 @@
         </div>
     </div>
 </div>
+
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<style>
+    /* Clean up the select2 bootstrap appearance */
+    .select2-container .select2-selection--single {
+        height: 38px !important;
+        border: 1px solid #dee2e6 !important;
+        border-radius: 0.375rem !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 36px !important;
+        color: #212529 !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 36px !important;
+    }
+</style>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+$(document).ready(function() {
+    $('.select2-basic').select2({
+        width: '100%',
+        allowClear: true
+    });
+});
+</script>
 {% endblock %}

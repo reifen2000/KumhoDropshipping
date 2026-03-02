@@ -13,9 +13,14 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h3 class="mb-0 text-dark fw-bold">Active Inventory</h3>
-    <a href="/secret-maintenance-panel/inventory/product/import-pricat/" class="btn btn-outline-primary shadow-sm bg-white">
-        <i class="fas fa-file-excel me-1"></i> Update Pricat
-    </a>
+    <div class="d-flex gap-2">
+        <a href="{% url 'product_add' %}" class="btn btn-primary shadow-sm fw-bold">
+            <i class="fas fa-plus me-1"></i> Add Manual Product
+        </a>
+        <a href="/secret-maintenance-panel/inventory/product/import-pricat/" class="btn btn-outline-primary shadow-sm bg-white">
+            <i class="fas fa-file-excel me-1"></i> Update Pricat
+        </a>
+    </div>
 </div>
 
 <!-- Top Filter Bar -->
@@ -93,18 +98,59 @@
         <a href="?q={{ query }}&saison={{ current_saison|default:'' }}&marke={{ current_marke|default:'' }}&modell={{ current_modell|default:'' }}&has_suggestion=true" class="btn btn-sm btn-outline-dark fw-bold bg-white shadow-sm">
             <i class="fas fa-filter me-1"></i> Review All
         </a>
-        <form method="post" action="{% url 'bulk_approve_prices' %}" style="display:inline;">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-sm btn-dark fw-bold shadow-sm">
-                <i class="fas fa-check-double me-1"></i> Approve All
+        <div class="dropdown d-inline">
+            <button class="btn btn-sm btn-dark fw-bold shadow-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                <i class="fas fa-check-double me-1"></i> Approve
             </button>
-        </form>
-        <form method="post" action="{% url 'bulk_reject_prices' %}" style="display:inline;">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-sm btn-danger fw-bold shadow-sm ms-1">
-                <i class="fas fa-times-circle me-1"></i> Reject All
+            <ul class="dropdown-menu shadow-sm border-0">
+                <li>
+                    <form method="post" action="{% url 'bulk_approve_prices' %}?type=net_cost">
+                        {% csrf_token %}
+                        <button type="submit" class="dropdown-item fw-bold text-success"><i class="fas fa-layer-group me-2"></i>Net Costs Only</button>
+                    </form>
+                </li>
+                <li>
+                    <form method="post" action="{% url 'bulk_approve_prices' %}?type=sales_price">
+                        {% csrf_token %}
+                        <button type="submit" class="dropdown-item fw-bold text-success"><i class="fas fa-tag me-2"></i>Sales Prices Only</button>
+                    </form>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <form method="post" action="{% url 'bulk_approve_prices' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="dropdown-item fw-bold text-dark"><i class="fas fa-check-double me-2"></i>Both Prices</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+        
+        <div class="dropdown d-inline ms-1">
+            <button class="btn btn-sm btn-danger fw-bold shadow-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                <i class="fas fa-times-circle me-1"></i> Reject
             </button>
-        </form>
+            <ul class="dropdown-menu shadow-sm border-0">
+                <li>
+                    <form method="post" action="{% url 'bulk_reject_prices' %}?type=net_cost">
+                        {% csrf_token %}
+                        <button type="submit" class="dropdown-item fw-bold text-danger"><i class="fas fa-layer-group me-2"></i>Net Costs Only</button>
+                    </form>
+                </li>
+                <li>
+                    <form method="post" action="{% url 'bulk_reject_prices' %}?type=sales_price">
+                        {% csrf_token %}
+                        <button type="submit" class="dropdown-item fw-bold text-danger"><i class="fas fa-tag me-2"></i>Sales Prices Only</button>
+                    </form>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <form method="post" action="{% url 'bulk_reject_prices' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="dropdown-item fw-bold text-dark"><i class="fas fa-times-circle me-2"></i>Both Prices</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
     </div>
 </div>
 {% endif %}

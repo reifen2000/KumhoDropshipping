@@ -46,6 +46,53 @@
             </div>
         </div>
     </div>
+        
+        <!-- Shipping & Gurtmaß -->
+        {% if product.gurtmass_details %}
+        <div class="card shadow-sm border-0 rounded-4 mt-4">
+            <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+                <h6 class="m-0 fw-bold text-dark"><i class="fas fa-truck text-primary me-2"></i> Shipping Dimensions (Gurtmaß)</h6>
+            </div>
+            <div class="card-body bg-light">
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <div class="p-2 border rounded bg-white">
+                            <div class="small text-muted text-uppercase mb-0" style="font-size:0.75rem;">Diameter (Len/Hgt)</div>
+                            <div class="fw-bold text-dark">{{ product.gurtmass_details.tire_diameter_cm }} cm</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-2 border rounded bg-white">
+                            <div class="small text-muted text-uppercase mb-0" style="font-size:0.75rem;">Tread (Width)</div>
+                            <div class="fw-bold text-dark">{{ product.gurtmass_details.width_cm }} cm</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-2 border rounded bg-white">
+                            <div class="small text-muted text-uppercase mb-0" style="font-size:0.75rem;">Rolling Circumf.</div>
+                            <div class="fw-bold text-dark">{{ product.gurtmass_details.rolling_circumference_cm }} cm</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-2 border rounded bg-white">
+                            <div class="small text-muted text-uppercase mb-0" style="font-size:0.75rem;">Outer Circumf.</div>
+                            <div class="fw-bold text-dark">{{ product.gurtmass_details.tire_circumference_cm }} cm</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info border-0 shadow-sm d-flex align-items-center mb-0">
+                    <i class="fas fa-box-open fs-3 me-3 text-info"></i>
+                    <div>
+                        <div class="small fw-bold text-uppercase text-info mb-1"><i class="fas fa-calculator me-1"></i> Courier Girth (DPD/GLS)</div>
+                        <div class="fs-4 fw-bold text-dark">{{ product.gurtmass_details.courier_girth_cm }} cm</div>
+                        <div class="small text-muted mt-1" style="font-size: 0.8rem;">Single tire formula: L + 2W + 2H (No box)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
 
     <!-- Right Column: Specs -->
     <div class="col-lg-6">

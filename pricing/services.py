@@ -27,15 +27,37 @@ def calculate_prices(product_data, kb_price, current_net_cost, current_sales_pri
     except (ValueError, TypeError):
         diameter = 0
 
+    product_id = product_data.get('id')
+    
     from django.db.models import Q
+    from django.utils import timezone
+    now = timezone.now()
+    
     query = Q(brand__iexact=brand) | Q(brand='')
     season_query = Q(season__iexact=season) | Q(season='') | Q(season__isnull=True)
     dia_query = (
         Q(diameter_min__isnull=True, diameter_max__isnull=True) |
         Q(diameter_min__lte=diameter, diameter_max__gte=diameter)
     )
+    
+    # Active & Not Soft Deleted
+    base_filter = Q(is_active=True, is_deleted=False)
+    
+    # Valid Dates
+    date_filter = (
+        (Q(valid_from__isnull=True) | Q(valid_from__lte=now)) &
+        (Q(valid_until__isnull=True) | Q(valid_until__gte=now))
+    )
+    
+    # Specific Tire Target
+    if product_id:
+        product_filter = Q(specific_product__isnull=True) | Q(specific_product_id=product_id)
+    else:
+        product_filter = Q(specific_product__isnull=True)
 
-    all_matching = DiscountRule.objects.filter(query & season_query & dia_query & Q(is_active=True)).order_by('-priority')
+    all_matching = DiscountRule.objects.filter(
+        query & season_query & dia_query & base_filter & date_filter & product_filter
+    ).order_by('-priority')
     
     # 1. Pipeline Stage: KB_PRICE -> Net Cost
     kb_rule = all_matching.filter(application_target='KB_PRICE').first()

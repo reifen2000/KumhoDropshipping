@@ -57,10 +57,33 @@ class DiscountRuleListView(StaffRequiredMixin, ListView):
     template_name = 'pricing/discountrule_list.html'
     context_object_name = 'rules'
 
+    def get_queryset(self):
+        return DiscountRule.objects.filter(is_deleted=False)
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        from inventory.models import Product
+        from django.db.models import Q
+        
+        rules_list = list(context['rules'])
+        for rule in rules_list:
+            rule_tag = f"Rule #{rule.id}"
+            rule.pending_count = Product.objects.filter(
+                Q(suggested_net_cost_reason=rule_tag) |
+                Q(suggested_sales_price_reason=rule_tag)
+            ).count()
+            
+        context['rules'] = rules_list
         context['form'] = DiscountRuleForm()
         return context
+
+class ArchivedRuleListView(StaffRequiredMixin, ListView):
+    model = DiscountRule
+    template_name = 'pricing/archived_discountrule_list.html'
+    context_object_name = 'rules'
+
+    def get_queryset(self):
+        return DiscountRule.objects.filter(is_deleted=True)
 
 class DiscountRuleCreateView(StaffRequiredMixin, CreateView):
     model = DiscountRule
@@ -95,10 +118,34 @@ class DiscountRuleDeleteView(StaffRequiredMixin, DeleteView):
     
     def delete(self, request, *args, **kwargs):
         from inventory.tasks import calculate_ghost_prices
-        response = super().delete(request, *args, **kwargs)
-        messages.success(self.request, "Pricing rule deleted successfully. Recalculating ghost prices...")
+        from django.http import HttpResponseRedirect
+        self.object = self.get_object()
+        self.object.is_deleted = True
+        self.object.is_active = False # Deactivate upon archiving
+        self.object.save()
+        messages.success(self.request, "Pricing rule archived successfully. Recalculating ghost prices...")
         calculate_ghost_prices.delay()
-        return response
+        return HttpResponseRedirect(self.get_success_url())
+
+@login_required
+@require_POST
+def restore_rule(request, pk):
+    from django.shortcuts import get_object_or_404, redirect
+    from django.http import HttpResponse
+    from .models import DiscountRule
+    from inventory.tasks import calculate_ghost_prices
+    
+    if not request.user.is_staff and not request.user.is_superuser:
+        return HttpResponse("Unauthorized", status=403)
+        
+    rule = get_object_or_404(DiscountRule, pk=pk)
+    rule.is_deleted = False
+    rule.save()
+    
+    messages.success(request, "Pricing rule restored successfully.")
+    calculate_ghost_prices.delay()
+    
+    return redirect('pricing:archived_rules')
 
 @login_required
 @require_POST

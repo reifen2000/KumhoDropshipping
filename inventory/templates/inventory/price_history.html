@@ -35,7 +35,7 @@
               </tr>
             </thead>
             <tbody>
-              {% regroup approvals by changed_at|date:"Y-m-d H:i" as approvals_grouped %}
+              {% regroup approvals by changed_at|date:"Y-m-d" as approvals_grouped %}
               {% for group in approvals_grouped %}
                   <tr class="table-light border-top border-2">
                     <td colspan="7" class="fw-bold text-dark">
@@ -110,7 +110,7 @@
               </tr>
             </thead>
             <tbody>
-              {% regroup rejections by created_at|date:"Y-m-d H:i" as rejections_grouped %}
+              {% regroup rejections by created_at|date:"Y-m-d" as rejections_grouped %}
               {% for group in rejections_grouped %}
                   <tr class="table-light border-top border-2">
                     <td colspan="5" class="fw-bold text-dark">

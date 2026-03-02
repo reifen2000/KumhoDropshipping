@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Add Manual Product - Kumho Dropshipping{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <div>
+                <a href="{% url 'product_list' %}" class="btn btn-sm btn-light border shadow-sm text-muted fw-bold mb-2">
+                    <i class="fas fa-arrow-left me-1"></i> Back to Inventory
+                </a>
+                <h3 class="mb-0 text-dark fw-bold">Manual Product Creation</h3>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+            <div class="card-header bg-white border-bottom py-3">
+                <h6 class="m-0 fw-bold text-muted"><i class="fas fa-box me-2"></i> Inventory Specifications</h6>
+            </div>
+            <div class="card-body p-4 bg-light">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger rounded-3 shadow-sm border-0">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <div class="row g-4 mb-4">
+                        <!-- Left Column: Identity -->
+                        <div class="col-md-6 border-end">
+                            <h6 class="text-uppercase text-muted fw-bold small mb-3">Product Identity</h6>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-medium text-dark ms-1">Unique Matchcode / SKU <span class="text-danger">*</span></label>
+                                {{ form.sku }}
+                                {% if form.sku.errors %}<div class="text-danger small mt-1 ms-1">{{ form.sku.errors }}</div>{% endif %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-medium text-dark ms-1">Full Part Name <span class="text-danger">*</span></label>
+                                {{ form.name }}
+                                {% if form.name.errors %}<div class="text-danger small mt-1 ms-1">{{ form.name.errors }}</div>{% endif %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-medium text-dark ms-1">EAN (Optional)</label>
+                                {{ form.ean }}
+                                {% if form.ean.errors %}<div class="text-danger small mt-1 ms-1">{{ form.ean.errors }}</div>{% endif %}
+                            </div>
+
+                            <h6 class="text-uppercase text-muted fw-bold small mb-3 mt-4 border-top pt-3">Dimensions</h6>
+                            <div class="row g-2">
+                                <div class="col-4">
+                                    <label class="form-label fw-medium text-dark ms-1">Width</label>
+                                    {{ form.width }}
+                                </div>
+                                <div class="col-4">
+                                    <label class="form-label fw-medium text-dark ms-1">Ratio</label>
+                                    {{ form.ratio }}
+                                </div>
+                                <div class="col-4">
+                                    <label class="form-label fw-medium text-dark ms-1">Diameter</label>
+                                    {{ form.diameter }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Numbers -->
+                        <div class="col-md-6 ps-md-4">
+                            <h6 class="text-uppercase text-muted fw-bold small mb-3">Pricing & Stock</h6>
+                            
+                            <div class="mb-4">
+                                <label class="form-label fw-medium text-dark ms-1">Stock Quantity <span class="text-danger">*</span></label>
+                                {{ form.stock_quantity }}
+                                {% if form.stock_quantity.errors %}<div class="text-danger small mt-1 ms-1">{{ form.stock_quantity.errors }}</div>{% endif %}
+                            </div>
+
+                            <div class="p-3 bg-white border border-primary border-opacity-25 rounded-3 mb-3 shadow-sm">
+                                <label class="form-label fw-bold text-dark"><i class="fas fa-tag me-2 text-primary"></i>KB Base List Price (€)</label>
+                                {{ form.kb_price }}
+                                {% if form.kb_price.errors %}<div class="text-danger small mt-1">{{ form.kb_price.errors }}</div>{% endif %}
+                            </div>
+
+                            <div class="p-3 bg-white border border-secondary border-opacity-25 rounded-3 mb-3 shadow-sm">
+                                <label class="form-label fw-bold text-dark"><i class="fas fa-layer-group me-2 text-secondary"></i>Net Cost (€)</label>
+                                {{ form.net_cost }}
+                                {% if form.net_cost.errors %}<div class="text-danger small mt-1">{{ form.net_cost.errors }}</div>{% endif %}
+                            </div>
+
+                            <div class="p-3 bg-white border border-success border-opacity-25 rounded-3 mb-3 shadow-sm">
+                                <label class="form-label fw-bold text-dark"><i class="fas fa-shopping-cart me-2 text-success"></i>Sales Price (€)</label>
+                                {{ form.sales_price }}
+                                {% if form.sales_price.errors %}<div class="text-danger small mt-1">{{ form.sales_price.errors }}</div>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="border-top pt-4 text-end mt-2">
+                        <a href="{% url 'product_list' %}" class="btn btn-outline-secondary me-2 px-4 rounded-3">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-5 rounded-3 fw-bold shadow-sm">
+                            <i class="fas fa-save me-1"></i> Insert Product
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

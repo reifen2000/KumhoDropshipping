@@ -113,6 +113,39 @@ class Product(models.Model):
             return 'Ganzjahres'
         return '-'
 
+    @property
+    def gurtmass_details(self):
+        import math
+        
+        width_mm = self.width
+        ratio_pct = self.ratio if self.ratio else 80
+        diameter_in = self.diameter
+        
+        if not width_mm or not diameter_in:
+            return None
+            
+        width_cm = width_mm / 10.0
+        sidewall_cm = width_cm * (ratio_pct / 100.0)
+        rim_cm = diameter_in * 2.54
+        tire_diameter_cm = rim_cm + (2 * sidewall_cm)
+        
+        tire_circumference_cm = tire_diameter_cm * math.pi
+        rolling_circumference_cm = tire_circumference_cm * 0.97
+        
+        # Standard Girth for single tire parcel without box:
+        # Length (Dia) + 2*Width + 2*Height (Dia)
+        courier_girth_cm = tire_diameter_cm + (2 * width_cm) + (2 * tire_diameter_cm)
+        
+        return {
+            'width_cm': round(width_cm, 1),
+            'sidewall_cm': round(sidewall_cm, 1),
+            'rim_cm': round(rim_cm, 1),
+            'tire_diameter_cm': round(tire_diameter_cm, 1),
+            'tire_circumference_cm': round(tire_circumference_cm, 1),
+            'rolling_circumference_cm': round(rolling_circumference_cm, 1),
+            'courier_girth_cm': round(courier_girth_cm, 1),
+        }
+
 class Order(models.Model):
     class Status(models.TextChoices):
         NEW = 'NEW', _('New')

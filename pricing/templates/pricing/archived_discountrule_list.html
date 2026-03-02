@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Archived Pricing Rules - Kumho Dropshipping{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="{% url 'pricing:discount_rule_list' %}" class="btn btn-sm btn-light border shadow-sm text-muted fw-bold mb-2">
+            <i class="fas fa-arrow-left me-1"></i> Back to Active Rules
+        </a>
+        <h3 class="mb-1 text-dark fw-bold">Archived Rules</h3>
+        <p class="text-muted small mb-0">Recover deleted rules from the system database.</p>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+    <div class="card-header bg-white py-3 border-bottom">
+        <h6 class="m-0 fw-bold text-muted"><i class="fas fa-archive me-2"></i> Soft-Deleted Algorithms</h6>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="bg-light text-muted small text-uppercase">
+                <tr>
+                    <th class="ps-4">Rule Info</th>
+                    <th>Target</th>
+                    <th>Constraints</th>
+                    <th class="text-center">Effect</th>
+                    <th class="text-end pe-4">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rule in rules %}
+                <tr class="opacity-75">
+                    <td class="ps-4">
+                        <span class="fw-bold text-dark d-block text-decoration-line-through">Rule #{{ rule.id }}</span>
+                        <small class="text-muted"><i class="fas fa-bullseye text-secondary me-1"></i>{{ rule.brand|default:"All Brands" }}</small>
+                    </td>
+                    <td>
+                        <span class="badge bg-secondary"><i class="fas fa-tag"></i> {{ rule.get_application_target_display }}</span>
+                    </td>
+                    <td>
+                        <div class="small text-muted">Season: <b>{{ rule.season|default:"All" }}</b></div>
+                        <div class="small text-muted">Dia: <b>{% if rule.diameter_min %}{{ rule.diameter_min }}"-{{ rule.diameter_max }}"{% else %}All{% endif %}</b></div>
+                    </td>
+                    <td class="text-center">
+                        {% if rule.operation_direction == 'DISCOUNT' %}
+                            <span class="badge bg-secondary px-2 py-1 rounded-pill">
+                                -{{ rule.discount_percentage }} {% if rule.operation_type == 'PERCENTAGE' %}%{% else %}€{% endif %}
+                            </span>
+                        {% else %}
+                            <span class="badge bg-secondary px-2 py-1 rounded-pill">
+                                +{{ rule.discount_percentage }} {% if rule.operation_type == 'PERCENTAGE' %}%{% else %}€{% endif %}
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end pe-4">
+                        <form action="{% url 'pricing:discount_rule_restore' rule.pk %}" method="post" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-success rounded-pill fw-bold shadow-sm px-3 mt-1">
+                                <i class="fas fa-undo me-1"></i> Restore
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center py-5 text-muted">
+                        <i class="fas fa-box-open fa-3x mb-3 text-secondary opacity-50"></i>
+                        <h6 class="fw-bold text-dark">No Archived Rules Found</h6>
+                        <p class="mb-0 small">No rules have been deleted from the system.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

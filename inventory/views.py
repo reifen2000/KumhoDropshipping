@@ -270,6 +270,10 @@ def product_detail(request, sku):
 
 from django.http import HttpResponse
 from django.views.decorators.http import require_POST
+from django.views.generic import CreateView
+from django.contrib.auth.mixins import UserPassesTestMixin
+from django.urls import reverse_lazy
+from .forms import ProductForm
 
 @login_required
 @require_POST
@@ -338,35 +342,33 @@ def reject_price(request, sku, price_type):
 @require_POST
 def bulk_approve_prices(request):
     from .models import ProductPriceHistory
-    # Approve all pending net costs
-    pending_net = Product.objects.filter(suggested_net_cost__isnull=False)
-    for p in pending_net:
-        old_price = p.net_cost
-        p.net_cost = p.suggested_net_cost
-        p.suggested_net_cost = None
-        p.save()
-        ProductPriceHistory.objects.create(
-            product=p,
-            user=request.user,
-            price_type='net_cost',
-            old_kb_price=old_price,
-            new_kb_price=p.net_cost
-        )
-        
-    # Approve all pending sales prices
-    pending_sales = Product.objects.filter(suggested_sales_price__isnull=False)
-    for p in pending_sales:
-        old_price = p.sales_price
-        p.sales_price = p.suggested_sales_price
-        p.suggested_sales_price = None
-        p.save()
-        ProductPriceHistory.objects.create(
-            product=p,
-            user=request.user,
-            price_type='sales_price',
-            old_kb_price=old_price,
-            new_kb_price=p.sales_price
-        )
+    price_type = request.GET.get('type')
+    
+    # Approve pending net costs
+    if price_type == 'net_cost' or not price_type:
+        pending_net = Product.objects.filter(suggested_net_cost__isnull=False)
+        for p in pending_net:
+            old_price = p.net_cost
+            p.net_cost = p.suggested_net_cost
+            p.suggested_net_cost = None
+            p.save()
+            ProductPriceHistory.objects.create(
+                product=p, user=request.user, price_type='net_cost',
+                old_kb_price=old_price, new_kb_price=p.net_cost
+            )
+            
+    # Approve pending sales prices
+    if price_type == 'sales_price' or not price_type:
+        pending_sales = Product.objects.filter(suggested_sales_price__isnull=False)
+        for p in pending_sales:
+            old_price = p.sales_price
+            p.sales_price = p.suggested_sales_price
+            p.suggested_sales_price = None
+            p.save()
+            ProductPriceHistory.objects.create(
+                product=p, user=request.user, price_type='sales_price',
+                old_kb_price=old_price, new_kb_price=p.sales_price
+            )
         
     from django.shortcuts import redirect
     from django.contrib import messages
@@ -378,23 +380,30 @@ def bulk_approve_prices(request):
 def bulk_reject_prices(request):
     from .models import PriceRejectionLog
     from django.db.models import Q
-    pending = Product.objects.filter(Q(suggested_net_cost__isnull=False) | Q(suggested_sales_price__isnull=False))
+    price_type = request.GET.get('type')
     
     logs = []
-    for p in pending:
-        if p.suggested_net_cost:
+    
+    if price_type == 'net_cost' or not price_type:
+        pending_net = Product.objects.filter(suggested_net_cost__isnull=False)
+        for p in pending_net:
             logs.append(PriceRejectionLog(
                 product=p, user=request.user, price_type='net_cost', rejected_price=p.suggested_net_cost
             ))
             p.suggested_net_cost = None
-        if p.suggested_sales_price:
+        Product.objects.bulk_update(pending_net, fields=['suggested_net_cost'])
+            
+    if price_type == 'sales_price' or not price_type:
+        pending_sales = Product.objects.filter(suggested_sales_price__isnull=False)
+        for p in pending_sales:
             logs.append(PriceRejectionLog(
                 product=p, user=request.user, price_type='sales_price', rejected_price=p.suggested_sales_price
             ))
             p.suggested_sales_price = None
+        Product.objects.bulk_update(pending_sales, fields=['suggested_sales_price'])
             
-    PriceRejectionLog.objects.bulk_create(logs)
-    Product.objects.bulk_update(pending, fields=['suggested_net_cost', 'suggested_sales_price'])
+    if logs:
+        PriceRejectionLog.objects.bulk_create(logs)
     
     from django.shortcuts import redirect
     from django.contrib import messages
@@ -430,3 +439,29 @@ def revert_price_action(request, history_id):
         history.save()
         
     return HttpResponse('<span class="badge bg-secondary rounded-pill px-3 py-2"><i class="fas fa-undo me-1"></i> Reverted</span>')
+
+from django.views.generic import CreateView
+from django.contrib.auth.mixins import UserPassesTestMixin
+from django.urls import reverse_lazy
+from .forms import ProductForm
+
+class StaffRequiredMixin(UserPassesTestMixin):
+    def test_func(self):
+        user = self.request.user
+        return user.is_authenticated and (user.is_staff or user.is_superuser)
+        
+    def handle_no_permission(self):
+        from django.shortcuts import redirect
+        return redirect('home')
+
+class ProductCreateView(StaffRequiredMixin, CreateView):
+    model = Product
+    form_class = ProductForm
+    template_name = 'inventory/product_form.html'
+    success_url = reverse_lazy('product_list')
+    
+    def form_valid(self, form):
+        from django.contrib import messages
+        messages.success(self.request, "Manual product added successfully. You can now configure its pricing or await automated integrations.")
+        return super().form_valid(form)
+
