@@ -136,7 +136,8 @@ def calculate_ghost_prices():
             'diameter': getattr(product, 'diameter', 0),
         }
         
-        if "kumho" in product.name.lower():
+        # Kumho products on the FTP usually start with "KH " or contain KUMHO
+        if "kumho" in product.name.lower() or product.name.strip().lower().startswith("kh "):
             product_context['brand'] = "Kumho"
             
         if "summer" in product.name.lower() or "sommer" in product.name.lower():
