@@ -134,7 +134,7 @@ class Product(models.Model):
         
         # Standard Girth for single tire parcel without box:
         # Length (Dia) + 2*Width + 2*Height (Dia)
-        courier_girth_cm = tire_diameter_cm + (2 * width_cm) + (2 * tire_diameter_cm)
+        courier_girth_cm = int(round(tire_diameter_cm + (2 * width_cm) + (2 * tire_diameter_cm)))
         
         return {
             'width_cm': round(width_cm, 1),
@@ -143,7 +143,7 @@ class Product(models.Model):
             'tire_diameter_cm': round(tire_diameter_cm, 1),
             'tire_circumference_cm': round(tire_circumference_cm, 1),
             'rolling_circumference_cm': round(rolling_circumference_cm, 1),
-            'courier_girth_cm': round(courier_girth_cm, 1),
+            'courier_girth_cm': courier_girth_cm,
         }
 
 class Order(models.Model):

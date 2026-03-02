@@ -101,5 +101,6 @@ def calculate_prices(product_data, kb_price, current_net_cost, current_sales_pri
     else:
         # Fallback to 25% Markup on Net Cost if no Sales Price rules exist
         new_sales_price = (new_net_cost * Decimal('1.25')).quantize(Decimal('0.01'))
+        nc_rule_name = "Default 25% Margin"
 
     return new_net_cost, new_sales_price, kb_rule_name, nc_rule_name
