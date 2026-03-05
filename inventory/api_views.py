@@ -49,14 +49,26 @@ def export_products(request):
         Product.objects
         .filter(ean__isnull=False)
         .exclude(ean="")
-        .values("ean", "sku", "name", "stock_quantity", "net_cost", "sales_price")
+        .values(
+            "ean", "sku", "name", "stock_quantity", "net_cost", "sales_price",
+            "width", "ratio", "diameter", "load_index", "speed_index", "specs",
+        )
     )
     products = list(qs)
 
-    # Ensure decimal fields are serialisable as floats
+    # Ensure decimal fields are serialisable as floats; expand specs JSONB
     for p in products:
         p["net_cost"]    = float(p["net_cost"])
         p["sales_price"] = float(p["sales_price"])
+        specs = p.get("specs") or {}
+        p["model"]            = specs.get("design_1", "")
+        p["saison"]           = {110: "Summer", 210: "Winter", 310: "All-Season"}.get(
+            int(specs.get("product_type", 0) or 0), ""
+        )
+        p["fuel_efficiency"]  = specs.get("fuel_efficiency", "")
+        p["wet_grip"]         = specs.get("wet_grip", "")
+        p["noise_level"]      = specs.get("noise_level", "")
+        del p["specs"]
 
     return JsonResponse({"products": products, "count": len(products)})
 
