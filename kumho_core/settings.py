@@ -142,6 +142,9 @@ CELERY_BEAT_SCHEDULE = {
 # AWS S3 SETTINGS (For Tasks)
 AWS_STORAGE_BUCKET_NAME = os.environ.get('AWS_STORAGE_BUCKET_NAME', 'kumho-dropshipping-bucket')
 
+# MarginOps Bridge — shared secret for server-to-server pricing sync
+MARGINOPS_API_KEY = os.environ.get("MARGINOPS_API_KEY", "")
+
 # AI & AGENT CONFIGURATION
 OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY")
 

@@ -1,7 +1,11 @@
 from django.urls import path
-from . import views
+from . import views, api_views
 
 urlpatterns = [
+    # ── MarginOps Bridge API (server-to-server, X-API-Key protected) ──────
+    path('api/marginops/products/',   api_views.export_products, name='api_marginops_products'),
+    path('api/marginops/push-price/', api_views.push_price,      name='api_marginops_push_price'),
+
     path('', views.home, name='home'),
     path('products/', views.product_list, name='product_list'),
     path('products/add/', views.ProductCreateView.as_view(), name='product_add'),
