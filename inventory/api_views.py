@@ -18,6 +18,7 @@ POST /api/marginops/push-price/
 """
 
 import json
+import re
 
 from django.conf import settings
 from django.http import JsonResponse
@@ -62,9 +63,10 @@ def export_products(request):
         p["sales_price"] = float(p["sales_price"])
         specs = p.get("specs") or {}
         p["model"]            = specs.get("design_1", "")
-        p["saison"]           = {110: "Summer", 210: "Winter", 310: "All-Season"}.get(
-            int(specs.get("product_type", 0) or 0), ""
-        )
+        _pt_raw = str(specs.get("product_type", "") or "").strip()
+        _pt_m   = re.match(r'(\d+)', _pt_raw)
+        _pt_int = int(_pt_m.group(1)) if _pt_m else 0
+        p["saison"] = {110: "Summer", 210: "Winter", 310: "All-Season"}.get(_pt_int, "")
         p["fuel_efficiency"]  = specs.get("fuel_efficiency", "")
         p["wet_grip"]         = specs.get("wet_grip", "")
         p["noise_level"]      = specs.get("noise_level", "")
